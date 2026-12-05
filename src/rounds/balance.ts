@@ -1,13 +1,14 @@
 import * as THREE from 'three'
 import { part, shapes } from '../shapes'
 import { massOf } from '../slice'
-import { UP, between, clay, gizmoFor, lockGizmo, plain } from '../stage'
+import { UP, between, clay, gizmoFor, lockGizmo, pick, plain } from '../stage'
 import type { RoundFactory } from './types'
 
 const TRAY = 1.7
 const THICK = 0.12
 const REACH = 1.55
 const RANGE = 0.9
+const FLAT = new Set(['book stack', 'cushions', 'barrel', 'camera', 'honey pot', 'loaf', 'pumpkin'])
 
 export const balance: RoundFactory = (ctx) => {
   const pivot = new THREE.Group()
@@ -28,27 +29,44 @@ export const balance: RoundFactory = (ctx) => {
 
   let mass = Math.PI * TRAY * TRAY * THICK
   const com = new THREE.Vector3()
-  const placed: { x: number; z: number; r: number }[] = []
-  const count = Math.random() < 0.5 ? 3 : 4
-  for (const shape of [...shapes].sort(() => Math.random() - 0.5).slice(0, count)) {
+  const placed: { x: number; z: number; r: number; top: number; flat: boolean }[] = []
+  const count = 8 + Math.floor(Math.random() * 9)
+  for (let i = 0; i < count; i++) {
+    const shape = pick(shapes)
     const { geometry, triangles } = shape.make()
-    const scale = between(0.3, 0.75)
     const box = geometry.boundingBox!
-    const r = Math.hypot(box.max.x, box.max.z) * scale * 0.8
-    let x = 0
-    let z = 0
-    for (let tries = 0; tries < 200; tries++) {
+    const reachOf = Math.hypot(box.max.x, box.max.z) * 0.8
+    const base = i >= 5 && Math.random() < 0.45 ? pick(placed.filter((p) => p.flat && p.top < 1.2)) : undefined
+    let scale: number
+    let x: number
+    let z: number
+    let y = 0
+    if (base) {
+      scale = Math.min(between(0.2, 0.32), (base.r * 0.9) / reachOf)
       const angle = between(0, Math.PI * 2)
-      const reach = between(0.2, TRAY - 0.1 - r)
-      x = Math.cos(angle) * reach
-      z = Math.sin(angle) * reach
-      if (placed.every((p) => Math.hypot(p.x - x, p.z - z) > p.r + r)) break
+      const shift = between(0, base.r * 0.35)
+      x = base.x + Math.cos(angle) * shift
+      z = base.z + Math.sin(angle) * shift
+      y = base.top
+      base.flat = false
+    } else {
+      scale = between(0.24, 0.42)
+      x = 0
+      z = 0
+      const r = reachOf * scale
+      for (let tries = 0; tries < 200; tries++) {
+        const angle = between(0, Math.PI * 2)
+        const reach = between(0.15, TRAY - 0.1 - r)
+        x = Math.cos(angle) * reach
+        z = Math.sin(angle) * reach
+        if (placed.every((p) => Math.hypot(p.x - x, p.z - z) > p.r + r)) break
+      }
     }
-    placed.push({ x, z, r })
+    placed.push({ x, z, r: reachOf * scale, top: y + (box.max.y - box.min.y) * scale, flat: FLAT.has(shape.name) })
 
     const mesh = new THREE.Mesh(geometry, clay())
     mesh.scale.setScalar(scale)
-    mesh.position.set(x, -box.min.y * scale, z)
+    mesh.position.set(x, y - box.min.y * scale, z)
     mesh.rotation.y = between(0, Math.PI * 2)
     board.add(mesh)
 
