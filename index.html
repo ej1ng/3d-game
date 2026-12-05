@@ -3,37 +3,48 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#b5d3fb" />
+    <meta name="theme-color" content="#cfe9d4" />
     <meta name="color-scheme" content="light" />
     <link
       rel="icon"
-      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M8 1l6 3.5v7L8 15l-6-3.5v-7z' fill='%23f0a23c'/></svg>"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M6 26C6 13 14 6 27 5c0 13-7 21-19 21z' fill='%2379b85a' stroke='%2314231a' stroke-width='2.4' stroke-linejoin='round'/></svg>"
     />
     <title>Cozy Eye: 3D perception game</title>
   </head>
   <body>
     <canvas id="scene" aria-label="3D play area"></canvas>
     <div class="vignette" aria-hidden="true"></div>
-
     <header class="hud">
-      <span class="chip">Score <b id="score">0</b></span>
-      <span id="round" class="badge"></span>
-      <h1 id="prompt"></h1>
+      <div class="top">
+        <div class="chip">
+          <span class="label">Round</span>
+          <b id="round" class="value"></b>
+          <div class="meter"><i id="round-fill"></i></div>
+        </div>
+        <div class="chip">
+          <span class="label">Time</span>
+          <b id="timer" class="value" aria-label="Time used">0.0s</b>
+          <div class="meter"><i id="time-fill"></i></div>
+        </div>
+        <div class="chip score">
+          <span class="label">Score</span>
+          <b id="score" class="value">0</b>
+        </div>
+      </div>
+      <section class="card task">
+        <h1 id="prompt"></h1>
+      </section>
     </header>
-
     <div id="pop" aria-hidden="true"><strong id="pop-title"></strong><span id="pop-sub"></span></div>
-
-    <footer class="bar">
+    <footer class="bar card">
       <p id="verdict" role="status"></p>
       <div id="play">
         <div class="seg" id="tools" role="group" aria-label="Tools"></div>
-        <span id="timer" aria-label="Time used">0.0s</span>
         <button id="cut" type="button" class="primary">Cut</button>
         <p class="hint" id="hint"></p>
       </div>
       <button id="next" type="button" class="primary" hidden>Next round</button>
     </footer>
-
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

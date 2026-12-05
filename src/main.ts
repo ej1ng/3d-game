@@ -5,18 +5,20 @@ import { align } from './rounds/align'
 import { balance } from './rounds/balance'
 import { cut } from './rounds/cut'
 import { laser } from './rounds/laser'
-import { mirror } from './rounds/mirror'
-import { path } from './rounds/path'
 import type { Round, RoundFactory } from './rounds/types'
 import { rating, scoreRound } from './score'
-import { camera, orbit, renderer, resetView, scene } from './stage'
+import { orbit, render, renderer, resetView, scene } from './stage'
+import { buildWorld } from './world'
 
-const ROUNDS: RoundFactory[] = [align, mirror, cut, balance, laser, path]
+const world = buildWorld()
+const ROUNDS: RoundFactory[] = [align, cut, balance, laser]
 
 const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 const roundEl = el('round')
 const scoreEl = el('score')
 const timerEl = el('timer')
+const roundFill = el('round-fill')
+const timeFill = el('time-fill')
 const promptEl = el('prompt')
 const hintEl = el('hint')
 const verdictEl = el('verdict')
@@ -68,8 +70,14 @@ function start() {
   scene.add(root)
   resetView()
   round = ROUNDS[index]({ root, onCleanup: (fn) => cleanups.push(fn), finish: () => submit() })
+  root.traverse((object) => {
+    const mesh = object as THREE.Mesh
+    if (mesh.isMesh && !(mesh.material instanceof THREE.MeshBasicMaterial)) mesh.castShadow = mesh.receiveShadow = true
+  })
 
-  roundEl.textContent = `Round ${index + 1} of ${ROUNDS.length}`
+  roundEl.textContent = `${index + 1} / ${ROUNDS.length}`
+  roundFill.style.width = `${((index + 1) / ROUNDS.length) * 100}%`
+  timeFill.style.width = '0%'
   promptEl.innerHTML = round.prompt
   hintEl.textContent = round.hint
   verdictEl.textContent = ''
@@ -151,8 +159,10 @@ renderer.setAnimationLoop((now) => {
   if (playing) {
     const seconds = (now - startedAt) / 1000
     timerEl.textContent = `${Math.min(Math.max(seconds, 0), round.limit).toFixed(1)}s`
+    timeFill.style.width = `${Math.min(Math.max(seconds / round.limit, 0), 1) * 100}%`
     document.body.classList.toggle('urgent', seconds >= round.warn)
     if (seconds >= round.limit) submit(true)
   }
-  renderer.render(scene, camera)
+  world.update(now / 1000)
+  render()
 })
