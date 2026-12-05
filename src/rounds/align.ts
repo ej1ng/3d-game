@@ -7,6 +7,8 @@ const LIGHTS = 44
 const GRACE = 2
 const RANGE = 40
 
+const COLORS = [0xffad3d, 0xff5a7a, 0x4fc3ff, 0x7be36a, 0xc77dff, 0xffe14d]
+
 const onSphere = (distance: number) =>
   new THREE.Vector3().setFromSphericalCoords(distance, between(0.75, 1.9), between(0, Math.PI * 2))
 
@@ -19,11 +21,13 @@ export const align: RoundFactory = (ctx) => {
   const up = new THREE.Vector3().crossVectors(right, forward)
 
   const bulb = new THREE.SphereGeometry(0.085, 16, 12)
-  const glow = new THREE.MeshStandardMaterial({ color: 0xffad3d, emissive: 0xe8731c, emissiveIntensity: 0.5, roughness: 0.6 })
+  const glows = COLORS.map(
+    (color) => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.5, roughness: 0.6 }),
+  )
   for (const p of resample(symbol.points, LIGHTS)) {
     const depth = between(0.68, 1.36)
     const flat = right.clone().multiplyScalar(p.x * 1.35).addScaledVector(up, p.y * 1.35)
-    const light = new THREE.Mesh(bulb, glow)
+    const light = new THREE.Mesh(bulb, pick(glows))
     light.position.copy(secret).addScaledVector(flat.sub(secret), depth)
     light.scale.setScalar(depth)
     ctx.root.add(light)
@@ -50,7 +54,7 @@ export const align: RoundFactory = (ctx) => {
       revealing = true
       return {
         accuracy: 1 - (off - GRACE) / RANGE,
-        detail: `You were <b>${Math.round(off)}°</b> from the spot. It was a ${symbol.name}.`,
+        detail: `You were <b>${Math.round(off)}°</b> from the spot. It was a${/^[aeiou]/.test(symbol.name) ? 'n' : ''} ${symbol.name}.`,
       }
     },
   }
