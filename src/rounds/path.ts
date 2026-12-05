@@ -38,7 +38,7 @@ export const path: RoundFactory = (ctx) => {
     ctx.root.add(mesh)
     const gizmo = gizmoFor(mesh, ctx)
     gizmo.showY = gizmo.showZ = false
-    gizmo.setSize(0.6)
+    gizmo.setSize(1.1)
     return { mesh, gizmo, z }
   }
   const front = peg(BOX.d / 2, best.front)
