@@ -10,7 +10,7 @@ import { rating, scoreRound } from './score'
 import { orbit, render, renderer, resetView, scene } from './stage'
 import { buildWorld } from './world'
 
-const world = buildWorld()
+buildWorld()
 const ROUNDS: RoundFactory[] = [align, cut, balance, laser]
 
 const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
@@ -163,6 +163,5 @@ renderer.setAnimationLoop((now) => {
     document.body.classList.toggle('urgent', seconds >= round.warn)
     if (seconds >= round.limit) submit(true)
   }
-  world.update(now / 1000)
   render()
 })
