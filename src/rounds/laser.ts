@@ -14,6 +14,10 @@ const to3 = ([x, y]: Vec2) => new THREE.Vector3(x, H, y)
 export const laser: RoundFactory = (ctx) => {
   const level = makeLevel(rand)
   ctx.root.add(rug(0))
+  const board = new THREE.Group()
+  board.scale.setScalar(2.75 / level.radius)
+  ctx.root.add(board)
+  const limit = 15 + level.mirrors.length * 2
 
   const framed = mergeGeometries([
     woodBox(1.1, 0.9, 0.08, 0.03, 0x8a5631, 0x6b4034),
@@ -23,14 +27,14 @@ export const laser: RoundFactory = (ctx) => {
     const mesh = new THREE.Mesh(framed, clay({ roughness: 0.4 }))
     mesh.position.copy(to3(mirror.at))
     mesh.rotation.y = -Math.atan2(mirror.dir[1], mirror.dir[0])
-    ctx.root.add(mesh)
+    board.add(mesh)
   }
 
   const plant = shapeNamed('plant').make().geometry
   const pot = new THREE.Mesh(plant, clay())
   pot.scale.setScalar(0.45)
   pot.position.set(level.target[0], -plant.boundingBox!.min.y * 0.45, level.target[1])
-  ctx.root.add(pot)
+  board.add(pot)
 
   const torch = new THREE.Mesh(
     mergeGeometries([
@@ -51,7 +55,7 @@ export const laser: RoundFactory = (ctx) => {
   )
   torch.position.copy(to3(level.emitter))
   torch.rotation.y = -(level.angle + between(0.45, 0.95) * (rand() < 0.5 ? -1 : 1))
-  ctx.root.add(torch)
+  board.add(torch)
 
   const gizmo = gizmoFor(torch, ctx)
   gizmo.setMode('rotate')
@@ -65,21 +69,21 @@ export const laser: RoundFactory = (ctx) => {
     return Math.atan2(heading.z, heading.x)
   }
   const beam = rod(0.03, 0xffe08a)
-  ctx.root.add(beam)
+  board.add(beam)
   const draw = (points: Vec2[], radius: number, color: number) => {
     for (let i = 1; i < points.length; i++) {
       const piece = rod(radius, color)
       stretch(piece, to3(points[i - 1]), to3(points[i]))
-      ctx.root.add(piece)
+      board.add(piece)
     }
   }
 
   return {
-    prompt: 'Bounce the torch beam off <span class="keep">both mirrors</span> onto the plant',
+    prompt: `Bounce the torch beam off <span class="keep">all ${level.mirrors.length} mirrors</span> onto the plant`,
     hint: 'Drag the ring to turn the torch. Keys: left and right arrows turn it.',
     action: 'Shine',
-    limit: 20,
-    warn: 14,
+    limit,
+    warn: limit - 6,
     key(e) {
       const step = e.shiftKey ? 0.005 : 0.03
       if (e.key === 'ArrowLeft') torch.rotation.y += step
@@ -96,15 +100,15 @@ export const laser: RoundFactory = (ctx) => {
       lockGizmo(gizmo)
       beam.visible = false
       const angle = aim()
-      const shot = trace(level.emitter, angle, level.mirrors, 8)
+      const shot = trace(level.emitter, angle, level.mirrors, 8, level.mirrors.length)
       draw(shot, 0.035, 0xffe08a)
-      draw([level.emitter, level.mirrors[0].at, level.mirrors[1].at, level.target], 0.015, 0x111111)
+      draw([level.emitter, ...level.mirrors.map((m) => m.at), level.target], 0.015, 0x111111)
       const off = Math.abs(
         THREE.MathUtils.radToDeg(Math.atan2(Math.sin(angle - level.angle), Math.cos(angle - level.angle))),
       )
       return {
         accuracy: 1 - off / RANGE,
-        detail: `Your aim was <b>${off.toFixed(1)}°</b> off${shot.length < 4 ? ' and the beam missed a mirror' : ''}. The black line is the perfect shot.`,
+        detail: `Your aim was <b>${off.toFixed(1)}°</b> off${shot.length < level.mirrors.length + 2 ? ' and the beam missed a mirror' : ''}. The black line is the perfect shot.`,
       }
     },
   }

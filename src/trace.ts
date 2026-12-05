@@ -51,35 +51,49 @@ function mirrorDir(from: Vec2, at: Vec2, to: Vec2): Vec2 {
   return [-n[1], n[0]]
 }
 
-export function makeLevel(rand = Math.random) {
-  const between = (a: number, b: number) => a + (b - a) * rand()
+const SPACING = 1.25
+const CLEARANCE = 0.7
+
+export function makeLevel(rand = Math.random, count = 6 + Math.floor(rand() * 12)) {
+  const radius = 2.75 * Math.sqrt((count + 2) / 8)
+  const spot = (): Vec2 => {
+    const a = rand() * Math.PI * 2
+    const r = radius * Math.sqrt(rand())
+    return [Math.cos(a) * r, Math.sin(a) * r]
+  }
+  const fits = (points: Vec2[], p: Vec2) => {
+    const prev = points[points.length - 1]
+    if (points.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < SPACING)) return false
+    if (points.some((q, i) => i < points.length - 1 && segmentDistance(prev, p, q) < CLEARANCE)) return false
+    if (points.some((q, i) => i > 0 && segmentDistance(points[i - 1], q, p) < CLEARANCE)) return false
+    if (points.length < 2) return true
+    const dir = mirrorDir(points[points.length - 2], prev, p)
+    return Math.abs(cross(unit(sub(prev, points[points.length - 2])), dir)) >= 0.35
+  }
   for (;;) {
-    const flip = rand() < 0.5 ? -1 : 1
-    const [emitter, m1, m2, target] = (
-      [
-        [-2.3, between(0.2, 1.4)],
-        [between(1.2, 2.2), between(-0.2, 1.5)],
-        [between(-0.6, 0.9), between(-2.3, -1.5)],
-        [between(-2.4, -1.5), between(-1.3, -0.5)],
-      ] as Vec2[]
-    ).map(([x, y]): Vec2 => [x, y * flip])
-    const mirrors: Mirror[] = [
-      { at: m1, dir: mirrorDir(emitter, m1, m2), half: 0.55 },
-      { at: m2, dir: mirrorDir(m1, m2, target), half: 0.55 },
-    ]
-    const angle = Math.atan2(m1[1] - emitter[1], m1[0] - emitter[0])
-    const path = trace(emitter, angle, mirrors)
-    const grazing = [
-      cross(unit(sub(m1, emitter)), mirrors[0].dir),
-      cross(unit(sub(m2, m1)), mirrors[1].dir),
-    ].some((s) => Math.abs(s) < 0.35)
+    const points: Vec2[] = [spot()]
+    while (points.length < count + 2) {
+      let next: Vec2 | undefined
+      for (let tries = 0; tries < 300 && !next; tries++) {
+        const p = spot()
+        if (fits(points, p)) next = p
+      }
+      if (!next) break
+      points.push(next)
+    }
+    if (points.length < count + 2) continue
+    const emitter = points[0]
+    const target = points[count + 1]
+    const mirrors: Mirror[] = points
+      .slice(1, -1)
+      .map((at, i) => ({ at, dir: mirrorDir(points[i], at, points[i + 2]), half: 0.55 }))
+    const angle = Math.atan2(points[1][1] - emitter[1], points[1][0] - emitter[0])
+    const path = trace(emitter, angle, mirrors, 12, count)
     if (
-      path.length === 4 &&
-      !grazing &&
-      segmentDistance(path[2], path[3], target) < 1e-6 &&
-      segmentDistance(emitter, m1, target) > 0.9 &&
-      segmentDistance(m1, m2, target) > 0.9
+      path.length === count + 2 &&
+      mirrors.every((m, i) => Math.hypot(path[i + 1][0] - m.at[0], path[i + 1][1] - m.at[1]) < 1e-6) &&
+      segmentDistance(path[count], path[count + 1], target) < 1e-6
     )
-      return { emitter, mirrors, target, angle }
+      return { emitter, mirrors, target, angle, radius }
   }
 }
