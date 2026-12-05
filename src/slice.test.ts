@@ -99,13 +99,15 @@ describe('trace', () => {
     expect(end[1]).toBeCloseTo(12, 6)
   })
 
-  it('builds levels whose ideal shot bounces twice onto the target', () => {
-    for (let i = 0; i < 50; i++) {
-      const level = makeLevel()
-      const shot = trace(level.emitter, level.angle, level.mirrors)
-      expect(shot.length).toBe(4)
-      expect(segmentDistance(shot[2], shot[3], level.target)).toBeLessThan(1e-6)
-    }
+  it('builds levels whose ideal shot bounces off every mirror onto the target', () => {
+    for (let count = 6; count <= 17; count++)
+      for (let i = 0; i < 10; i++) {
+        const level = makeLevel(Math.random, count)
+        const shot = trace(level.emitter, level.angle, level.mirrors, 12, count)
+        expect(level.mirrors.length).toBe(count)
+        expect(shot.length).toBe(count + 2)
+        expect(segmentDistance(shot[count], shot[count + 1], level.target)).toBeLessThan(1e-6)
+      }
   })
 })
 
