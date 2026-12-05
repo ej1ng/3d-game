@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#b5d3fb" />
+    <meta name="color-scheme" content="light" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M8 1l6 3.5v7L8 15l-6-3.5v-7z' fill='%23f0a23c'/></svg>"
+    />
+    <title>Cozy Eye: 3D perception game</title>
+  </head>
+  <body>
+    <canvas id="scene" aria-label="3D play area"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <header class="hud">
+      <span class="chip">Score <b id="score">0</b></span>
+      <span id="round" class="badge"></span>
+      <h1 id="prompt"></h1>
+    </header>
+
+    <div id="pop" aria-hidden="true"><strong id="pop-title"></strong><span id="pop-sub"></span></div>
+
+    <footer class="bar">
+      <p id="verdict" role="status"></p>
+      <div id="play">
+        <div class="seg" id="tools" role="group" aria-label="Tools"></div>
+        <span id="timer" aria-label="Time used">0.0s</span>
+        <button id="cut" type="button" class="primary">Cut</button>
+        <p class="hint" id="hint"></p>
+      </div>
+      <button id="next" type="button" class="primary" hidden>Next round</button>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
