@@ -51,13 +51,3 @@ export function resample(points: THREE.Vector2[], count: number) {
   }
   return out
 }
-
-export function inside(points: THREE.Vector2[], x: number, y: number) {
-  let hit = false
-  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
-    const a = points[i]
-    const b = points[j]
-    if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) hit = !hit
-  }
-  return hit
-}

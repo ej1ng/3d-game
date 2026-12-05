@@ -7,12 +7,11 @@ import { cut } from './rounds/cut'
 import { laser } from './rounds/laser'
 import { mirror } from './rounds/mirror'
 import { path } from './rounds/path'
-import { section } from './rounds/section'
 import type { Round, RoundFactory } from './rounds/types'
 import { rating, scoreRound } from './score'
 import { camera, orbit, renderer, resetView, scene } from './stage'
 
-const ROUNDS: RoundFactory[] = [mirror, cut, balance, laser, path, section, align]
+const ROUNDS: RoundFactory[] = [align, mirror, cut, balance, laser, path]
 
 const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 const roundEl = el('round')

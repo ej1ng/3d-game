@@ -2,11 +2,11 @@ import * as THREE from 'three'
 import type { Ctx, Tool } from './rounds/types'
 import { gizmoFor, lockGizmo } from './stage'
 
-export function makeCutter(ctx: Ctx, opacity = 0.14) {
+export function makeCutter(ctx: Ctx) {
   const cutter = new THREE.Group()
   const sheet = new THREE.Mesh(
     new THREE.PlaneGeometry(3.6, 3.6),
-    new THREE.MeshBasicMaterial({ color: 0x111111, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false }),
+    new THREE.MeshBasicMaterial({ color: 0x111111, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false }),
   )
   const rim = new THREE.LineSegments(
     new THREE.EdgesGeometry(sheet.geometry),
