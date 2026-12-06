@@ -312,7 +312,7 @@ function endSolve(solved: boolean) {
 function resultText() {
   const marks = ORDER.map((_, i) => ((accuracies[i] ?? 0) >= GOOD ? '🟩' : (accuracies[i] ?? 0) >= CLOSE ? '🟨' : '⬜')).join('')
   const ending = solvedIn === null ? 'not solved' : `solved in ${Math.round(solvedIn)}s`
-  return `Cozy Eye cryptic #${puzzleIndex + 1}\n${marks} ${ending}\n${number.format(total)} of ${number.format(MAX_SCORE)}`
+  return `EyeCaptured cryptic #${puzzleIndex + 1}\n${marks} ${ending}\n${number.format(total)} of ${number.format(MAX_SCORE)}`
 }
 
 actionBtn.addEventListener('click', () => {
