@@ -60,7 +60,12 @@ export function part(source: G, paint: Paint, finish: Finish = {}) {
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3))
   const finishData = new Float32Array(n * 4)
   const glowData = new Float32Array(n).fill(f.glow)
-  for (let i = 0; i < n; i++) finishData.set([f.rough, f.metal, f.coat, f.grain], i * 4)
+  for (let i = 0; i < n * 4; i += 4) {
+    finishData[i] = f.rough
+    finishData[i + 1] = f.metal
+    finishData[i + 2] = f.coat
+    finishData[i + 3] = f.grain
+  }
   geometry.setAttribute('finish', new THREE.BufferAttribute(finishData, 4))
   geometry.setAttribute('glow', new THREE.BufferAttribute(glowData, 1))
   return geometry
@@ -1211,6 +1216,11 @@ function loaf() {
   return model([body], decor)
 }
 
+function once<T>(make: () => T) {
+  let made: T | undefined
+  return () => (made ??= make())
+}
+
 export const shapes = [
   { name: 'plant', make: plant },
   { name: 'candle', make: candle },
@@ -1226,6 +1236,6 @@ export const shapes = [
   { name: 'honey pot', make: honeyPot },
   { name: 'barrel', make: barrel },
   { name: 'loaf', make: loaf },
-]
+].map(({ name, make }) => ({ name, make: once(make) }))
 
 export const shapeNamed = (name: string) => shapes.find((shape) => shape.name === name)!

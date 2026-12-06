@@ -7,6 +7,7 @@ import { cut } from './rounds/cut'
 import { laser } from './rounds/laser'
 import type { Round, RoundFactory } from './rounds/types'
 import { rating, scoreRound } from './score'
+import { shapes } from './shapes'
 import { orbit, render, renderer, resetView, scene } from './stage'
 import { buildWorld } from './world'
 
@@ -150,6 +151,15 @@ addEventListener('keydown', (e) => {
 })
 
 start()
+
+const unbuilt = [...shapes]
+const later = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 200))
+const buildNext = () => {
+  unbuilt.pop()?.make()
+  if (unbuilt.length) later(buildNext)
+}
+later(buildNext)
+
 let before = performance.now()
 renderer.setAnimationLoop((now) => {
   const dt = Math.min((now - before) / 1000, 0.1)
