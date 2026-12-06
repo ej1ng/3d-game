@@ -12,6 +12,7 @@ import type { Round, RoundFactory } from './rounds/types'
 import { CLOSE, GOOD, SOLVE_LIMIT, rating, scoreRound, solveBonus } from './score'
 import { camera, orbit, renderer, resetView, scene } from './stage'
 import { symbols } from './symbols'
+import { initHelp } from './help'
 import { applyReveal, emptyTray, fill, openSlots, type Slot } from './tray'
 
 const ROUNDS: Record<RoundName, RoundFactory> = { align, turntable, cut, balance, laser }
@@ -364,6 +365,22 @@ addEventListener('keyup', (e) => {
 
 if (index === ORDER.length) startSolve()
 else start()
+
+// The How to play panel pauses the round clock while it is open.
+let pausedAt: number | null = null
+initHelp({
+  pause() {
+    if (!playing) return
+    pausedAt = performance.now()
+    playing = false
+  },
+  resume() {
+    if (pausedAt === null) return
+    startedAt += performance.now() - pausedAt
+    pausedAt = null
+    playing = true
+  },
+})
 let before = performance.now()
 renderer.setAnimationLoop((now) => {
   const dt = Math.min((now - before) / 1000, 0.1)

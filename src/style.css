@@ -532,3 +532,257 @@ button:focus-visible {
     opacity: 0;
   }
 }
+
+/* How to play: a toggle in the top-right corner and a dialog with the rules and an example. */
+.help-toggle {
+  position: fixed;
+  z-index: calc(var(--z-hud) + 1);
+  top: calc(14px + env(safe-area-inset-top));
+  right: calc(14px + env(safe-area-inset-right));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.help-q {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* On narrow screens the HUD fills the width, so the toggle shrinks into its empty top-right corner. */
+@media (max-width: 760px) {
+  .help-toggle {
+    top: calc(24px + env(safe-area-inset-top));
+    right: calc(28px + env(safe-area-inset-right));
+    min-height: 34px;
+    padding: 0 5px;
+    border-width: 2px;
+    box-shadow: none;
+  }
+
+  .help-label {
+    display: none;
+  }
+}
+
+#help {
+  width: min(600px, 100% - 28px);
+  max-height: min(100dvh - 28px, 820px);
+  padding: 0;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+#help::backdrop {
+  background: rgb(17 17 17 / 0.35);
+}
+
+.help-body {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 20px 22px 24px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.help-body section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.help-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.help-head h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 30px;
+  font-style: italic;
+  font-weight: 800;
+}
+
+.help-close {
+  width: 44px;
+  padding: 0;
+  font-size: 18px;
+}
+
+.help-body h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 20px;
+}
+
+.help-lede {
+  margin: 0;
+  font-size: 18px;
+}
+
+.help-rounds {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: round;
+}
+
+.help-rounds li {
+  display: grid;
+  grid-template-columns: 30px auto 1fr;
+  gap: 2px 10px;
+  align-items: baseline;
+  counter-increment: round;
+}
+
+.help-rounds li::before {
+  content: counter(round);
+  display: grid;
+  place-items: center;
+  grid-row: span 2;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  font-family: var(--display);
+  font-weight: 800;
+  align-self: start;
+}
+
+.help-rounds li > span:last-child {
+  grid-column: 2 / -1;
+  color: var(--dim);
+}
+
+.help-time {
+  justify-self: start;
+  padding: 1px 8px;
+  border-radius: 8px;
+  background: var(--tile);
+  color: var(--dim);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.help-ladder {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  margin: 0;
+}
+
+.help-ladder dt {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.help-ladder dd {
+  margin: 0;
+  color: var(--dim);
+}
+
+.help-note,
+.help-foot {
+  margin: 0;
+  color: var(--dim);
+  font-size: 14px;
+}
+
+.help-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--tile);
+}
+
+.help-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.help-steps button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 14px;
+}
+
+.help-steps button[aria-pressed='true'] {
+  background: var(--accent);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.help-tray {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.help-defn {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 15px;
+  font-style: italic;
+  text-align: center;
+}
+
+.help-defn.none {
+  color: var(--dim);
+}
+
+.help-what {
+  min-height: 4.5em;
+  margin: 0;
+}
+
+.help-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+@media (max-width: 420px) {
+  .help-body {
+    padding: 16px 16px 20px;
+  }
+
+  .help-ladder {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .help-ladder dd {
+    margin-bottom: 6px;
+  }
+}
