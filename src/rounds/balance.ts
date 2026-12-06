@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { part, shapes } from '../shapes'
 import { massOf } from '../slice'
-import { UP, between, clay, gizmoFor, lockGizmo, pick, plain } from '../stage'
+import { UP, between, camera, canvas, clay, orbit, pick, plain } from '../stage'
 import type { RoundFactory } from './types'
 
 const TRAY = 1.7
@@ -89,13 +89,61 @@ export const balance: RoundFactory = (ctx) => {
   )
   ring.renderOrder = 5
   ring.position.y = 0.01
-  marker.add(peg, ring)
+  const grip = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24).rotateX(-Math.PI / 2))
+  grip.visible = false
+  marker.add(peg, ring, grip)
   ctx.root.add(marker)
   do marker.position.set(between(-1.1, 1.1), 0, between(-1.1, 1.1))
   while (marker.position.distanceTo(com) < 0.5)
 
-  const gizmo = gizmoFor(marker, ctx)
-  gizmo.showY = false
+  const ray = new THREE.Raycaster()
+  const ground = new THREE.Plane(UP, 0)
+  const hit = new THREE.Vector3()
+  const grab = new THREE.Vector3()
+  let locked = false
+  let dragging = false
+  const aim = (e: PointerEvent) => {
+    const box = canvas.getBoundingClientRect()
+    ray.setFromCamera(
+      new THREE.Vector2(((e.clientX - box.left) / box.width) * 2 - 1, 1 - ((e.clientY - box.top) / box.height) * 2),
+      camera,
+    )
+  }
+  const onDown = (e: PointerEvent) => {
+    if (locked || e.target !== canvas || !e.isPrimary) return
+    aim(e)
+    if (!ray.intersectObject(grip).length || !ray.ray.intersectPlane(ground, hit)) return
+    dragging = true
+    orbit.enabled = false
+    grab.copy(marker.position).sub(hit)
+    canvas.setPointerCapture(e.pointerId)
+    canvas.style.cursor = 'grabbing'
+  }
+  const onMove = (e: PointerEvent) => {
+    if (locked) return
+    aim(e)
+    if (dragging) {
+      if (ray.ray.intersectPlane(ground, hit)) marker.position.set(hit.x + grab.x, 0, hit.z + grab.z)
+    } else canvas.style.cursor = ray.intersectObject(grip).length ? 'grab' : ''
+  }
+  const onUp = () => {
+    if (!dragging) return
+    dragging = false
+    orbit.enabled = true
+    canvas.style.cursor = 'grab'
+  }
+  addEventListener('pointerdown', onDown, { capture: true })
+  canvas.addEventListener('pointermove', onMove)
+  canvas.addEventListener('pointerup', onUp)
+  canvas.addEventListener('pointercancel', onUp)
+  ctx.onCleanup(() => {
+    onUp()
+    canvas.style.cursor = ''
+    removeEventListener('pointerdown', onDown, { capture: true })
+    canvas.removeEventListener('pointermove', onMove)
+    canvas.removeEventListener('pointerup', onUp)
+    canvas.removeEventListener('pointercancel', onUp)
+  })
 
   const answer = new THREE.Mesh(
     new THREE.SphereGeometry(0.09, 16, 12),
@@ -112,7 +160,7 @@ export const balance: RoundFactory = (ctx) => {
 
   return {
     prompt: 'Balance the tray: slide the peg under its <span class="keep">centre of mass</span>',
-    hint: 'Drag the arrows to move the peg. Bigger things weigh more. Keys: arrows move.',
+    hint: 'Drag the white ring to move the peg. Bigger things weigh more. Keys: arrows move.',
     action: 'Balance',
     limit: 20,
     warn: 14,
@@ -135,7 +183,9 @@ export const balance: RoundFactory = (ctx) => {
       }
     },
     submit() {
-      lockGizmo(gizmo)
+      onUp()
+      locked = true
+      canvas.style.cursor = ''
       const off = com.clone().sub(marker.position)
       const distance = off.length()
       axis.set(off.z, 0, -off.x).normalize()
