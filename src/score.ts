@@ -1,5 +1,5 @@
 export function scoreRound(accuracy: number, seconds: number, limit: number) {
-  const pace = 1 - 0.5 * Math.min(seconds / limit, 1)
+  const pace = 1 - 0.75 * Math.min(seconds / limit, 1)
   return Math.round(1000 * Math.min(Math.max(accuracy, 0), 1) * pace)
 }
 
@@ -17,8 +17,8 @@ function erf(x: number) {
   return Math.sign(x) * y
 }
 
-// shortcut: assumes round scores fall on a bell curve (mean 450, sd 200), swap in real player data once there is a leaderboard
+// shortcut: assumes round scores fall on a bell curve (mean 520, sd 210), swap in real player data once there is a leaderboard
 export function topPercent(score: number) {
-  const below = 0.5 * (1 + erf((score - 450) / 200 / Math.SQRT2))
+  const below = 0.5 * (1 + erf((score - 520) / 210 / Math.SQRT2))
   return Math.min(99, Math.max(1, Math.round(100 * (1 - below))))
 }

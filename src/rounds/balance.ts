@@ -162,8 +162,8 @@ export const balance: RoundFactory = (ctx) => {
     prompt: 'Balance the tray: slide the peg under its <span class="keep">centre of mass</span>',
     hint: 'Drag the white ring to move the peg. Bigger things weigh more. Keys: arrows move.',
     action: 'Balance',
-    limit: 20,
-    warn: 14,
+    limit: 14,
+    warn: 9,
     key(e) {
       const step = e.shiftKey ? 0.01 : 0.05
       if (e.key === 'ArrowLeft') marker.position.x -= step

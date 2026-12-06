@@ -63,8 +63,8 @@ export const mirror: RoundFactory = (ctx) => {
     prompt: 'Three small crate stacks match the big one. Pick the <span class="keep">mirror image</span>',
     hint: 'Tap a stack, or press 1 to 4. They are numbered left to right, top row first.',
     action: null,
-    limit: 20,
-    warn: 13,
+    limit: 14,
+    warn: 9,
     pickTools: true,
     tools: [0, 1, 2, 3].map((i) => ({ label: String(i + 1), select: () => choose(i) })),
     key(e) {

@@ -55,8 +55,8 @@ export const path: RoundFactory = (ctx) => {
     prompt: 'Lead the ladybug to the leaf by the <span class="keep">shortest trail</span> over the crate',
     hint: 'The leaf is on the far side. Drag each dot along its edge. Keys: arrows move the near dot, A and D the far one.',
     action: 'Walk it',
-    limit: 25,
-    warn: 17,
+    limit: 17,
+    warn: 11,
     key(e) {
       const step = e.shiftKey ? 0.01 : 0.05
       if (e.key === 'ArrowLeft') front.mesh.position.x -= step

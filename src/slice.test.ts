@@ -64,9 +64,9 @@ describe('shapes', () => {
 })
 
 describe('scoreRound', () => {
-  it('rewards accuracy and caps the time penalty at half', () => {
+  it('rewards accuracy and caps the time penalty at three quarters', () => {
     expect(scoreRound(1, 0, 15)).toBe(1000)
-    expect(scoreRound(1, 999, 15)).toBe(500)
+    expect(scoreRound(1, 999, 15)).toBe(250)
     expect(scoreRound(0, 0, 15)).toBe(0)
   })
 })
@@ -75,7 +75,8 @@ describe('topPercent', () => {
   it('ranks better scores higher and stays between 1 and 99', () => {
     expect(topPercent(1000)).toBe(1)
     expect(topPercent(0)).toBe(99)
-    expect(topPercent(450)).toBe(50)
+    expect(topPercent(520)).toBe(50)
+    expect(topPercent(789)).toBe(10)
     expect(topPercent(800)).toBeLessThan(topPercent(600))
   })
 })

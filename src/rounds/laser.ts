@@ -16,7 +16,7 @@ export const laser: RoundFactory = (ctx) => {
   const board = new THREE.Group()
   board.scale.setScalar(2.75 / level.radius)
   ctx.root.add(board)
-  const limit = 15 + level.mirrors.length * 2
+  const limit = 10 + level.mirrors.length * 1.5
 
   const framed = mergeGeometries([
     woodBox(1.1, 0.9, 0.08, 0.03, 0x8a5631, 0x6b4034),
@@ -82,7 +82,7 @@ export const laser: RoundFactory = (ctx) => {
     hint: 'Drag the ring to turn the torch. Keys: left and right arrows turn it.',
     action: 'Shine',
     limit,
-    warn: limit - 6,
+    warn: limit - 4,
     key(e) {
       const step = e.shiftKey ? 0.005 : 0.03
       if (e.key === 'ArrowLeft') torch.rotation.y += step

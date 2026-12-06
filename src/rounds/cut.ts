@@ -28,8 +28,8 @@ export const cut: RoundFactory = (ctx) => {
     }`,
     hint: 'Drag the arrow or rings on the plane. Keys: arrows tilt, W and S move, Enter cuts.',
     action: 'Cut',
-    limit: 15,
-    warn: 10,
+    limit: 10,
+    warn: 6,
     tools: cutter.tools,
     key: cutter.key,
     update() {

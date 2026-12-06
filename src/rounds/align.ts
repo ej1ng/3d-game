@@ -43,8 +43,8 @@ export const align: RoundFactory = (ctx) => {
     prompt: 'Orbit until the fairy lights line up into a <span class="keep">picture</span>',
     hint: 'Drag to look around. The lights only make sense from one spot.',
     action: 'Lock in',
-    limit: 30,
-    warn: 20,
+    limit: 20,
+    warn: 13,
     update() {
       if (revealing) camera.position.lerp(secret, 0.1).setLength(distance)
     },
