@@ -1,17 +1,23 @@
 :root {
   color-scheme: light;
-  --bg: #b5d3fb;
+
+  --ink: #000;
+  --dim: #5f6168;
   --card: #fff;
-  --ink: #111;
-  --tile: #f1f3f6;
-  --tile-hover: #e3e7ed;
-  --dim: #59606b;
-  --accent: #ecd1fb;
-  --accent-hover: #e2bbf8;
-  --mark: #fff3a8;
-  --alarm: #d63a30;
-  --focus: #6b3fe0;
-  --display: ui-serif, Georgia, 'Times New Roman', serif;
+  --tile: #f3f4f6;
+  --track: #e5e7eb;
+  --bg: #b3d1f8;
+  --lilac: #e8d4fb;
+  --butter: #fdf3b0;
+  --blush: #fbd3e4;
+  --sky: #cfe2fb;
+  --mint: #d3f2dc;
+  --display: Georgia, 'Times New Roman', serif;
+  --alarm: #e5533f;
+  --focus: #2f7dd1;
+  /* Older names still used by the tray, How to play and the start/results/share screens. */
+  --accent: var(--lilac);
+  --mark: var(--butter);
   --z-vignette: 5;
   --z-hud: 10;
   font-family: 'Outfit Variable', ui-rounded, system-ui, sans-serif;
@@ -43,67 +49,137 @@ body {
   touch-action: none;
 }
 
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Cards and chips ---------- */
+
+.card,
+.chip {
+  background: var(--card);
+  user-select: none;
+}
+
+.card {
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 7px 7px 0 var(--ink);
+}
+
 .hud,
 .bar {
   position: fixed;
   z-index: var(--z-hud);
   left: 50%;
   translate: -50% 0;
-  border: 3px solid var(--ink);
-  border-radius: 20px;
-  background: var(--card);
-  box-shadow: 6px 6px 0 var(--ink);
-  user-select: none;
 }
 
 .hud {
-  top: calc(14px + env(safe-area-inset-top));
+  top: calc(12px + env(safe-area-inset-top));
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  gap: 6px 10px;
-  align-items: center;
-  width: min(100% - 36px, 560px);
-  padding: 12px 16px 16px;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
+  gap: 12px;
+  width: min(100% - 24px, 560px);
   pointer-events: none;
 }
 
+/* ---------- Status row ---------- */
+
+.top {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 10px;
+}
+
 .chip {
-  justify-self: start;
-  padding: 5px 10px;
-  border-radius: 10px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+  align-items: baseline;
+  padding: 8px 14px 10px;
+  border-radius: 16px;
   background: var(--tile);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  font-variant-numeric: tabular-nums;
+}
+
+.chip .meter {
+  grid-column: 1 / -1;
+}
+
+.chip.score {
+  grid-template-columns: auto;
+  gap: 0;
+  padding-bottom: 7px;
+  background: var(--butter);
+}
+
+.label {
   color: var(--dim);
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
 }
 
-.chip b {
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.badge {
-  font-size: 17px;
+.value {
+  font-size: 15px;
   font-weight: 800;
+  text-align: right;
+}
+
+.score .value {
+  font-size: 20px;
+  line-height: 1.1;
+  text-align: left;
+}
+
+.meter {
+  height: 6px;
+  margin-top: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--track);
+}
+
+.meter i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ink);
+  transition: width 0.25s ease-out;
+}
+
+#time-fill {
+  background: var(--ink);
+  transition: none;
+}
+
+/* ---------- Task ---------- */
+
+.task {
+  padding: 18px 22px;
 }
 
 #prompt {
-  grid-column: 1 / -1;
-  margin: 2px 0 0;
-  font-size: clamp(18px, 3.8vw, 25px);
-  font-weight: 400;
-  line-height: 1.3;
+  margin: 0;
+  font-size: clamp(17px, 3.6vw, 22px);
+  font-weight: 500;
+  line-height: 1.35;
   text-align: center;
   text-wrap: balance;
 }
 
-.keep,
-#verdict .points {
-  padding: 0 0.2em;
-  border-radius: 4px;
-  background: var(--mark);
-  font-weight: 600;
+.keep {
+  padding: 0 0.25em;
+  background: var(--butter);
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 800;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
@@ -245,28 +321,13 @@ body {
   outline-offset: 2px;
 }
 
-#timer {
-  display: grid;
-  place-items: center;
-  min-width: 68px;
-  min-height: 44px;
-  border-radius: 14px;
-  background: var(--tile);
-  font-size: 16px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
+/* ---------- Alarm state ---------- */
 
 .vignette {
   position: fixed;
   z-index: var(--z-vignette);
   inset: 0;
-  background: radial-gradient(
-    ellipse at center,
-    transparent 56%,
-    rgb(214 58 48 / 0.16) 74%,
-    rgb(214 58 48 / 0.72) 100%
-  );
+  background: radial-gradient(ellipse at center, transparent 58%, rgb(229 83 63 / 0.14) 76%, rgb(229 83 63 / 0.55) 100%);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.3s ease-out;
@@ -278,9 +339,11 @@ body.urgent .vignette {
 }
 
 body.urgent #timer {
+  color: var(--alarm);
+}
+
+body.urgent #time-fill {
   background: var(--alarm);
-  color: #fff;
-  animation: alarm-timer 0.4s ease-in-out infinite alternate;
 }
 
 @keyframes alarm-vignette {
@@ -289,11 +352,7 @@ body.urgent #timer {
   }
 }
 
-@keyframes alarm-timer {
-  to {
-    background: #b3271f;
-  }
-}
+/* ---------- Result pop ---------- */
 
 #pop {
   position: fixed;
@@ -303,7 +362,7 @@ body.urgent #timer {
   translate: -50% -50%;
   display: grid;
   justify-items: center;
-  gap: 12px;
+  gap: 10px;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
@@ -311,23 +370,25 @@ body.urgent #timer {
 }
 
 #pop-title {
-  padding: 0 0.25em;
-  background: var(--mark);
+  padding: 6px 34px 10px;
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: 7px 7px 0 var(--ink);
   font-family: var(--display);
-  font-size: clamp(40px, 11vw, 80px);
+  font-size: clamp(28px, 7vw, 48px);
   font-style: italic;
   font-weight: 800;
   line-height: 1.15;
 }
 
 #pop-sub {
-  padding: 4px 14px;
-  border: 3px solid var(--ink);
-  border-radius: 999px;
-  background: var(--card);
-  box-shadow: 3px 3px 0 var(--ink);
-  font-size: clamp(17px, 4.2vw, 24px);
-  font-weight: 700;
+  padding: 2px 12px;
+  background: var(--butter);
+  font-family: var(--display);
+  font-size: clamp(16px, 4vw, 22px);
+  font-style: italic;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
@@ -338,12 +399,12 @@ body.urgent #timer {
 @keyframes pop {
   0% {
     opacity: 0;
-    transform: translateY(16px) scale(0.6);
+    transform: translateY(16px) scale(0.7);
   }
 
   15% {
     opacity: 1;
-    transform: scale(1.12);
+    transform: scale(1.06);
   }
 
   30%,
@@ -354,7 +415,7 @@ body.urgent #timer {
 
   100% {
     opacity: 0;
-    transform: translateY(-36px);
+    transform: translateY(-30px);
   }
 }
 
@@ -370,12 +431,14 @@ body.urgent #timer {
   }
 }
 
+/* ---------- Bottom bar ---------- */
+
 .bar {
-  bottom: calc(22px + env(safe-area-inset-bottom));
+  bottom: calc(16px + env(safe-area-inset-bottom));
   display: grid;
   gap: 10px;
-  width: min(100% - 36px, 460px);
-  padding: 12px;
+  width: min(100% - 24px, 460px);
+  padding: 14px;
 }
 
 #play {
@@ -391,7 +454,7 @@ body.urgent #timer {
 .seg {
   display: flex;
   flex: 1;
-  gap: 6px;
+  gap: 8px;
 }
 
 .seg:empty {
@@ -407,11 +470,29 @@ body.urgent #timer {
   color: #fff;
 }
 
+/* Numbered answer picks */
+.seg button:not([aria-pressed]):nth-child(4n + 1) {
+  background: var(--mint);
+}
+
+.seg button:not([aria-pressed]):nth-child(4n + 2) {
+  background: var(--butter);
+}
+
+.seg button:not([aria-pressed]):nth-child(4n + 3) {
+  background: var(--sky);
+}
+
+.seg button:not([aria-pressed]):nth-child(4n + 4) {
+  background: var(--blush);
+}
+
 .hint {
   flex-basis: 100%;
   margin: 0;
   color: var(--dim);
   font-size: 13px;
+  line-height: 1.4;
   text-wrap: pretty;
 }
 
@@ -428,47 +509,51 @@ body.urgent #timer {
   display: none;
 }
 
+#verdict .points {
+  display: inline-block;
+  padding: 0 0.4em;
+  background: var(--butter);
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+/* ---------- Buttons ---------- */
+
 button {
   min-height: 44px;
   padding: 0 18px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--tile);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 4px 4px 0 var(--ink);
   color: var(--ink);
   font: inherit;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    background-color 0.12s,
     transform 0.1s,
-    box-shadow 0.1s;
-}
-
-@media (max-width: 420px) {
-  button {
-    padding: 0 10px;
-  }
+    box-shadow 0.1s,
+    filter 0.12s;
 }
 
 button:active {
-  transform: scale(0.97);
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--ink);
 }
 
 button:focus-visible {
   outline: 3px solid var(--focus);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 .primary {
-  margin: 0 4px 4px 0;
-  border: 3px solid var(--ink);
-  border-radius: 999px;
-  background: var(--accent);
-  box-shadow: 4px 4px 0 var(--ink);
+  background: var(--lilac);
   font-family: var(--display);
-  font-size: 19px;
+  font-size: 20px;
   font-style: italic;
   font-weight: 800;
   /* The hold-to-push meter fills the button from the left. */
@@ -477,22 +562,27 @@ button:focus-visible {
   -webkit-user-select: none;
 }
 
-.primary:active {
-  transform: translate(3px, 3px);
-  box-shadow: 1px 1px 0 var(--ink);
+#next {
+  width: 100%;
 }
 
 @media (hover: hover) {
   button:hover {
-    background: var(--tile-hover);
+    filter: brightness(1.04);
+  }
+}
+
+@media (max-width: 420px) {
+  button {
+    padding: 0 12px;
   }
 
-  .seg button[aria-pressed='true']:hover {
-    background: #333;
+  .top {
+    gap: 8px;
   }
 
-  .primary:hover {
-    background: var(--accent-hover);
+  .chip {
+    padding-inline: 10px;
   }
 }
 
@@ -516,13 +606,15 @@ button:focus-visible {
     animation: none;
   }
 
-  body.urgent .vignette,
-  body.urgent #timer {
+  body.urgent .vignette {
     animation: none;
   }
 
-  button:active,
-  .primary:active {
+  .meter i {
+    transition: none;
+  }
+
+  button:active {
     transform: none;
   }
 }
@@ -560,19 +652,25 @@ button:focus-visible {
   font-weight: 800;
 }
 
-/* On narrow screens the HUD fills the width, so the toggle shrinks into its empty top-right corner. */
-@media (max-width: 760px) {
+/* Where the HUD gets close to the corner, the toggle shrinks to a round "?" button. */
+@media (max-width: 900px) {
   .help-toggle {
-    top: calc(24px + env(safe-area-inset-top));
-    right: calc(28px + env(safe-area-inset-right));
-    min-height: 34px;
-    padding: 0 5px;
-    border-width: 2px;
-    box-shadow: none;
+    top: calc(16px + env(safe-area-inset-top));
+    right: calc(12px + env(safe-area-inset-right));
+    width: 44px;
+    padding: 0;
+    justify-content: center;
   }
 
   .help-label {
     display: none;
+  }
+}
+
+/* When the HUD reaches the screen edge, its status row leaves room for the toggle. */
+@media (max-width: 680px) {
+  .top {
+    margin-right: 54px;
   }
 }
 
@@ -1004,4 +1102,14 @@ body.on-screen #pop {
   .screen-card {
     animation: none;
   }
+}
+
+.screen-link {
+  border: 0;
+  box-shadow: none;
+}
+
+.task {
+  display: grid;
+  gap: 8px;
 }

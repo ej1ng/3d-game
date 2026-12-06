@@ -23,6 +23,8 @@ const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as
 const roundEl = el('round')
 const scoreEl = el('score')
 const timerEl = el('timer')
+const roundFill = el('round-fill')
+const timeFill = el('time-fill')
 const promptEl = el('prompt')
 const trayEl = el('tray')
 const defnEl = el('defn')
@@ -159,7 +161,10 @@ function start() {
   stage = 'round'
   round = ROUNDS[ORDER[index]]({ root, onCleanup: (fn) => cleanups.push(fn), finish: () => submit() }, puzzle)
 
-  roundEl.textContent = `Round ${index + 1} of ${ORDER.length}`
+  roundEl.textContent = `${index + 1} / ${ORDER.length}`
+  roundFill.style.width = `${((index + 1) / (ORDER.length + 1)) * 100}%`
+  timeFill.style.width = '0%'
+  timerEl.textContent = '0.0s'
   promptEl.innerHTML = round.prompt
   hintEl.textContent = round.hint
   verdictEl.textContent = ''
@@ -239,7 +244,10 @@ function startSolve() {
   round = null
   stage = 'solve'
   const open = openSlots(tray)
-  roundEl.textContent = 'Final word'
+  roundEl.textContent = 'Word'
+  roundFill.style.width = '100%'
+  timeFill.style.width = '0%'
+  timerEl.textContent = '0.0s'
   promptEl.innerHTML =
     definition === 'full' || definition === 'half'
       ? `Name it: <span class="keep">${definition === 'full' ? puzzle.definition : maskDefinition(puzzle.definition)}</span>`
@@ -496,6 +504,7 @@ renderer.setAnimationLoop((now) => {
     const limit = round ? round.limit : SOLVE_LIMIT
     const seconds = (now - startedAt) / 1000
     timerEl.textContent = `${Math.min(Math.max(seconds, 0), limit).toFixed(1)}s`
+    timeFill.style.width = `${Math.min(Math.max(seconds / limit, 0), 1) * 100}%`
     document.body.classList.toggle('urgent', seconds >= (round ? round.warn : SOLVE_WARN))
     if (seconds >= limit) {
       if (round) submit(true)
