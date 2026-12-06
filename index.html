@@ -56,7 +56,7 @@
         </section>
 
         <section>
-          <h3>Example: CAMPFIRE</h3>
+          <h3>Example: SUNSPOT</h3>
           <p class="help-note">Step through the rounds to see the tray fill up.</p>
           <div class="help-demo">
             <div class="help-steps" id="help-steps" role="group" aria-label="Example rounds"></div>
@@ -78,6 +78,60 @@
         <p class="help-foot">Everyone gets the same puzzle each day. Copy your result at the end to share it. The clock is paused while this panel is open.</p>
       </div>
     </dialog>
+
+    <section id="start" class="screen" aria-labelledby="start-title">
+      <div class="screen-card">
+        <p class="screen-kicker" id="start-kicker"></p>
+        <h2 id="start-title" class="screen-title">Cozy Eye</h2>
+        <p class="screen-lede">Five quick 3D rounds, one hidden word.</p>
+        <div class="screen-tray" id="start-tray" aria-hidden="true"></div>
+        <p class="screen-note" id="start-len"></p>
+        <ol class="start-rounds" aria-label="Rounds">
+          <li>Align</li><li>Turntable</li><li>Cut</li><li>Balance</li><li>Laser</li><li>Name it</li>
+        </ol>
+        <div class="screen-actions">
+          <button id="start-play" type="button" class="primary">Play</button>
+          <button id="start-help" type="button">How to play</button>
+        </div>
+        <p class="screen-note">About three minutes. The clock starts when you press Play.</p>
+      </div>
+    </section>
+
+    <section id="results" class="screen" hidden aria-labelledby="results-title">
+      <div class="screen-card">
+        <p class="screen-kicker" id="results-kicker"></p>
+        <h2 id="results-title" class="screen-title"></h2>
+        <div class="screen-tray" id="results-tray" role="img"></div>
+        <p class="screen-defn" id="results-defn"></p>
+        <p class="screen-parse" id="results-parse"></p>
+        <table class="results-table">
+          <caption class="sr-only">Points by round</caption>
+          <tbody id="results-rows"></tbody>
+          <tfoot>
+            <tr><th scope="row">Total</th><td></td><td id="results-total"></td></tr>
+          </tfoot>
+        </table>
+        <div class="screen-actions">
+          <button id="results-share" type="button" class="primary">Share score</button>
+          <button id="results-next" type="button">Next puzzle</button>
+        </div>
+        <button id="results-close" type="button" class="screen-link">Back to the tray</button>
+      </div>
+    </section>
+
+    <section id="share-screen" class="screen" hidden aria-labelledby="share-title">
+      <div class="screen-card">
+        <p class="screen-kicker" id="share-kicker"></p>
+        <h2 id="share-title" class="screen-title">Share it</h2>
+        <pre class="share-card" id="share-text"></pre>
+        <p class="screen-note" id="share-status" role="status">It hides the answer, so you can post it without spoiling the puzzle.</p>
+        <div class="screen-actions">
+          <button id="share-copy" type="button" class="primary">Copy result</button>
+          <button id="share-native" type="button" hidden>Share…</button>
+        </div>
+        <button id="share-back" type="button" class="screen-link">Back to results</button>
+      </div>
+    </section>
 
     <div id="pop" aria-hidden="true"><strong id="pop-title"></strong><span id="pop-sub"></span></div>
 

@@ -37,7 +37,11 @@ const guessEl = el<HTMLInputElement>('guess')
 const actionBtn = el<HTMLButtonElement>('cut')
 const nextBtn = el<HTMLButtonElement>('next')
 const shareBtn = el<HTMLButtonElement>('share')
+const startScreen = el('start')
+const resultsScreen = el('results')
+const shareScreen = el('share-screen')
 const number = new Intl.NumberFormat()
+const ROUND_NAMES: Record<RoundName, string> = { align: 'Align', turntable: 'Turntable', cut: 'Cut', balance: 'Balance', laser: 'Laser' }
 
 // One puzzle a day, the same for everyone. ?puzzle=2 picks one, ?round=3 jumps in, ?round=6 is the final word.
 const query = new URLSearchParams(location.search)
@@ -51,6 +55,8 @@ let puzzle: Puzzle = PUZZLES[puzzleIndex]
 let tray: Slot[] = emptyTray(puzzle.answer.length)
 let definition: 'unplayed' | 'none' | 'half' | 'full' = 'unplayed'
 let accuracies: number[] = []
+let roundPoints: number[] = []
+let solvePoints = 0
 let total = 0
 let startedAt = 0
 let playing = false
@@ -215,6 +221,7 @@ function submit(timedOut = false) {
   rollScore(total, total + points)
   total += points
   accuracies[index] = accuracy
+  roundPoints[index] = points
   const earned = earn(ORDER[index], accuracy)
   renderTray()
   renderDefinition()
@@ -271,6 +278,7 @@ function endSolve(solved: boolean) {
   const seconds = Math.min((performance.now() - startedAt) / 1000, SOLVE_LIMIT)
   const points = solved ? solveBonus(seconds) : 0
   solvedIn = solved ? seconds : null
+  solvePoints = points
   rollScore(total, total + points)
   total += points
   tray = [...puzzle.answer].map((letter) => ({ letter, options: null, picture: null, touched: true }))
@@ -287,6 +295,10 @@ function endSolve(solved: boolean) {
   nextBtn.hidden = false
   shareBtn.hidden = false
   nextBtn.focus()
+  // Let the Solved / Time's up pop play, then show the results screen.
+  setTimeout(() => {
+    if (stage === 'over') showScreen(resultsScreen)
+  }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 1500)
 }
 
 function resultText() {
@@ -324,27 +336,114 @@ guessEl.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') guess()
 })
 
+function nextPuzzle() {
+  puzzleIndex = (puzzleIndex + 1) % PUZZLES.length
+  puzzle = PUZZLES[puzzleIndex]
+  tray = emptyTray(puzzle.answer.length)
+  definition = 'unplayed'
+  accuracies = []
+  roundPoints = []
+  solvePoints = 0
+  solvedIn = null
+  total = 0
+  index = 0
+  scoreEl.textContent = '0'
+  stage = 'round'
+  clear()
+  showScreen(startScreen)
+}
+
 nextBtn.addEventListener('click', () => {
-  if (stage === 'over') {
-    puzzleIndex = (puzzleIndex + 1) % PUZZLES.length
-    puzzle = PUZZLES[puzzleIndex]
-    tray = emptyTray(puzzle.answer.length)
-    definition = 'unplayed'
-    accuracies = []
-    total = 0
-    index = 0
-    scoreEl.textContent = '0'
-    start()
-  } else if (++index === ORDER.length) startSolve()
+  if (stage === 'over') nextPuzzle()
+  else if (++index === ORDER.length) startSolve()
   else start()
 })
 
-shareBtn.addEventListener('click', async () => {
+shareBtn.addEventListener('click', () => showScreen(shareScreen))
+
+/* ---------- Start, results and share screens ---------- */
+
+function slotTiles(letters: (string | null)[]) {
+  return letters.map((letter) => {
+    const tile = document.createElement('span')
+    tile.className = letter ? 'slot on' : 'slot'
+    tile.textContent = letter ?? ''
+    return tile
+  })
+}
+
+function fillStart() {
+  const date = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
+  el('start-kicker').textContent = `Puzzle #${puzzleIndex + 1} · ${date}`
+  el('start-tray').replaceChildren(...slotTiles(Array(puzzle.answer.length).fill(null)))
+  el('start-len').textContent = `Today's word has ${puzzle.answer.length} letters.`
+}
+
+function fillResults() {
+  const solved = solvedIn !== null
+  el('results-kicker').textContent = `Puzzle #${puzzleIndex + 1}`
+  el('results-title').textContent = solved ? `Solved in ${Math.round(solvedIn!)}s` : 'Not this time'
+  const trayTiles = el('results-tray')
+  trayTiles.replaceChildren(...slotTiles([...puzzle.answer]))
+  trayTiles.setAttribute('aria-label', `The answer was ${puzzle.answer}`)
+  el('results-defn').textContent = `${puzzle.definition} (${puzzle.answer.length})`
+  el('results-parse').innerHTML = `${parse(puzzle)}.`
+  const row = (name: string, note: string, points: number) => {
+    const tr = document.createElement('tr')
+    tr.innerHTML = `<th scope="row">${name}</th><td>${note}</td><td>${number.format(points)}</td>`
+    return tr
+  }
+  el('results-rows').replaceChildren(
+    ...ORDER.map((name, i) => row(ROUND_NAMES[name], rating(accuracies[i] ?? 0).replace('!', ''), roundPoints[i] ?? 0)),
+    row('The word', solved ? `${Math.round(solvedIn!)}s` : 'Not solved', solvePoints),
+  )
+  el('results-total').innerHTML = `<b>${number.format(total)}</b> of ${number.format(MAX_SCORE)}`
+}
+
+function fillShare() {
+  el('share-kicker').textContent = `Puzzle #${puzzleIndex + 1}`
+  el('share-text').textContent = resultText()
+  el('share-status').textContent = 'It hides the answer, so you can post it without spoiling the puzzle.'
+  el('share-copy').textContent = 'Copy result'
+  el('share-native').hidden = typeof navigator.share !== 'function'
+}
+
+const SCREENS = [startScreen, resultsScreen, shareScreen]
+
+/** Show one screen over the game, or none. */
+function showScreen(screen: HTMLElement | null) {
+  if (screen === startScreen) fillStart()
+  if (screen === resultsScreen) fillResults()
+  if (screen === shareScreen) fillShare()
+  for (const s of SCREENS) s.hidden = s !== screen
+  document.body.classList.toggle('on-screen', screen !== null)
+  screen?.querySelector<HTMLButtonElement>('.primary')?.focus()
+}
+
+el('start-play').addEventListener('click', () => {
+  showScreen(null)
+  if (index === ORDER.length) startSolve()
+  else start()
+})
+el('results-share').addEventListener('click', () => showScreen(shareScreen))
+el('results-next').addEventListener('click', nextPuzzle)
+el('results-close').addEventListener('click', () => showScreen(null))
+el('share-back').addEventListener('click', () => showScreen(resultsScreen))
+el('share-copy').addEventListener('click', async () => {
+  const button = el<HTMLButtonElement>('share-copy')
   try {
     await navigator.clipboard.writeText(resultText())
-    shareBtn.textContent = 'Copied'
+    button.textContent = 'Copied'
+    el('share-status').textContent = 'Copied. Paste it anywhere.'
   } catch {
-    shareBtn.textContent = 'Could not copy'
+    el('share-status').textContent = 'Your browser blocked copying. Select the card above and copy it by hand.'
+  }
+})
+el('share-native').addEventListener('click', async () => {
+  try {
+    await navigator.share({ text: resultText() })
+  } catch {
+    // Closing the share sheet is not an error worth showing.
   }
 })
 
@@ -363,12 +462,9 @@ addEventListener('keyup', (e) => {
   if (e.key === ' ' && e.target !== actionBtn) round?.hold?.release()
 })
 
-if (index === ORDER.length) startSolve()
-else start()
-
 // The How to play panel pauses the round clock while it is open.
 let pausedAt: number | null = null
-initHelp({
+const help = initHelp({
   pause() {
     if (!playing) return
     pausedAt = performance.now()
@@ -381,6 +477,14 @@ initHelp({
     playing = true
   },
 })
+el('start-help').addEventListener('click', help.open)
+
+// Open on the start screen, unless a ?round= link asked to jump straight in.
+if (askedRound) {
+  showScreen(null)
+  if (index === ORDER.length) startSolve()
+  else start()
+} else showScreen(startScreen)
 let before = performance.now()
 renderer.setAnimationLoop((now) => {
   const dt = Math.min((now - before) / 1000, 0.1)

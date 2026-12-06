@@ -786,3 +786,222 @@ button:focus-visible {
     margin-bottom: 6px;
   }
 }
+
+/* Start, results and share screens: one card over the game, styled like the HUD. */
+body.on-screen .hud,
+body.on-screen .bar,
+body.on-screen #pop {
+  visibility: hidden;
+}
+
+.screen {
+  position: fixed;
+  z-index: calc(var(--z-hud) + 1);
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: calc(16px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  overflow-y: auto;
+  background: rgb(181 211 251 / 0.55);
+}
+
+/* The How to play toggle stays reachable over the screens. */
+.help-toggle {
+  z-index: calc(var(--z-hud) + 2);
+}
+
+.screen-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(480px, 100%);
+  padding: 26px 24px 22px;
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: 6px 6px 0 var(--ink);
+  text-align: center;
+  animation: rise 0.35s ease-out;
+}
+
+.screen-kicker {
+  margin: 0;
+  color: var(--dim);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.screen-title {
+  margin: -4px 0 0;
+  padding: 0 0.2em;
+  background: var(--mark);
+  font-family: var(--display);
+  font-size: clamp(36px, 9vw, 52px);
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.screen-lede {
+  margin: 0;
+  font-size: 18px;
+}
+
+.screen-note {
+  margin: 0;
+  color: var(--dim);
+  font-size: 14px;
+}
+
+.screen-tray {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.screen-defn {
+  margin: -4px 0 0;
+  font-family: var(--display);
+  font-size: 16px;
+  font-style: italic;
+}
+
+.screen-parse {
+  margin: 0;
+  color: var(--dim);
+  font-size: 14px;
+  text-wrap: balance;
+}
+
+.start-rounds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 2px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.start-rounds li {
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--tile);
+  color: var(--dim);
+  font-size: 13px;
+  font-weight: 600;
+  counter-increment: step;
+}
+
+.start-rounds li::before {
+  content: counter(step) ' ';
+  color: var(--ink);
+}
+
+.start-rounds li:last-child {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.start-rounds li:last-child::before {
+  content: '';
+}
+
+.screen-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.screen-actions .primary {
+  min-width: 150px;
+}
+
+.screen-link {
+  min-height: 36px;
+  padding: 0 10px;
+  background: none;
+  color: var(--dim);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.results-table th,
+.results-table td {
+  padding: 6px 4px;
+  border-bottom: 1px solid #d5deea;
+  text-align: left;
+}
+
+.results-table th {
+  font-weight: 600;
+}
+
+.results-table td {
+  color: var(--dim);
+}
+
+.results-table td:last-child {
+  color: var(--ink);
+  font-weight: 700;
+  text-align: right;
+}
+
+.results-table tfoot th,
+.results-table tfoot td {
+  border-bottom: 0;
+  padding-top: 10px;
+  font-size: 17px;
+}
+
+.results-table tfoot td:last-child {
+  font-weight: 400;
+}
+
+.share-card {
+  width: 100%;
+  margin: 0;
+  padding: 18px;
+  border: 2px dashed var(--ink);
+  border-radius: 16px;
+  background: var(--tile);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen-card {
+    animation: none;
+  }
+}
