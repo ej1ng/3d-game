@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import { pathLength, sideLength, unfoldedPath } from './geodesic'
 import { isChiral, mirrored, randomChiral } from './polycube'
-import { scoreRound } from './score'
+import { scoreRound, topPercent } from './score'
 import { shapes } from './shapes'
 import { massOf, sliceFractions } from './slice'
 import { makeLevel, segmentDistance, trace } from './trace'
@@ -68,6 +68,15 @@ describe('scoreRound', () => {
     expect(scoreRound(1, 0, 15)).toBe(1000)
     expect(scoreRound(1, 999, 15)).toBe(500)
     expect(scoreRound(0, 0, 15)).toBe(0)
+  })
+})
+
+describe('topPercent', () => {
+  it('ranks better scores higher and stays between 1 and 99', () => {
+    expect(topPercent(1000)).toBe(1)
+    expect(topPercent(0)).toBe(99)
+    expect(topPercent(450)).toBe(50)
+    expect(topPercent(800)).toBeLessThan(topPercent(600))
   })
 })
 

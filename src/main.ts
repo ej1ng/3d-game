@@ -6,7 +6,7 @@ import { balance } from './rounds/balance'
 import { cut } from './rounds/cut'
 import { laser } from './rounds/laser'
 import type { Round, RoundFactory } from './rounds/types'
-import { rating, scoreRound } from './score'
+import { rating, scoreRound, topPercent } from './score'
 import { shapes } from './shapes'
 import { orbit, render, renderer, resetView, scene } from './stage'
 import { buildWorld } from './world'
@@ -30,7 +30,6 @@ const playEl = el('play')
 const toolsEl = el('tools')
 const actionBtn = el<HTMLButtonElement>('cut')
 const nextBtn = el<HTMLButtonElement>('next')
-const number = new Intl.NumberFormat()
 
 const asked = Number(new URLSearchParams(location.search).get('round'))
 let index = asked >= 1 && asked <= ROUNDS.length ? Math.floor(asked) - 1 : 0
@@ -40,20 +39,6 @@ let playing = false
 let root = new THREE.Group()
 let round: Round
 const cleanups: (() => void)[] = []
-
-function rollScore(from: number, to: number) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    scoreEl.textContent = number.format(to)
-    return
-  }
-  const began = performance.now()
-  const tick = (now: number) => {
-    const k = Math.min((now - began) / 500, 1)
-    scoreEl.textContent = number.format(Math.round(from + (to - from) * k))
-    if (k < 1) requestAnimationFrame(tick)
-  }
-  requestAnimationFrame(tick)
-}
 
 function clear() {
   for (const fn of cleanups.splice(0)) fn()
@@ -113,18 +98,19 @@ function submit(timedOut = false) {
   const result = round.submit()
   const accuracy = Math.min(Math.max(result.accuracy, 0), 1)
   const points = scoreRound(accuracy, seconds, round.limit)
-  rollScore(total, total + points)
   total += points
+  const overall = topPercent(total / (index + 1))
+  scoreEl.textContent = `Top ${overall}%`
 
   const last = index === ROUNDS.length - 1
   popTitleEl.textContent = timedOut ? 'Time’s up' : rating(accuracy)
-  popSubEl.textContent = `+${number.format(points)} ${points === 1 ? 'point' : 'points'}`
+  popSubEl.textContent = `Top ${topPercent(points)}%`
   popEl.classList.remove('show')
   void popEl.offsetWidth
   popEl.classList.add('show')
   verdictEl.innerHTML =
-    `${timedOut ? 'Time is up. ' : ''}${result.detail} <b class="points">+${number.format(points)}</b>` +
-    (last ? `<br>Final score <b>${number.format(total)}</b> of ${number.format(ROUNDS.length * 1000)}` : '')
+    `${timedOut ? 'Time is up. ' : ''}${result.detail} <b class="points">Top ${topPercent(points)}%</b>` +
+    (last ? `<br>Overall you finished in the <b>top ${overall}%</b>` : '')
   nextBtn.textContent = last ? 'Play again' : 'Next round'
   playEl.hidden = true
   nextBtn.hidden = false
@@ -137,7 +123,7 @@ nextBtn.addEventListener('click', () => {
   if (index === ROUNDS.length) {
     index = 0
     total = 0
-    scoreEl.textContent = '0'
+    scoreEl.textContent = '–'
   }
   start()
 })
