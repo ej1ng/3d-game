@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cozy Eye Cryptic Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: sticky contents rail on the left, one reading column on the right.
+   Colours and faces are the game's own (src/style.css), used quietly. Light only, like the game. */
+:root {
+  color-scheme: light;
+  --page: #eef4fd;      /* the game's sky, thinned */
+  --card: #ffffff;
+  --ink: #111111;
+  --dim: #59606b;
+  --line: #d5deea;
+  --tile: #f1f3f6;
+  --accent: #ecd1fb;    /* lilac */
+  --mark: #fff3a8;      /* highlighter */
+  --focus: #6b3fe0;
+  --good: #1f7a4d;
+  --warn: #9a5b00;
+  --display: ui-serif, Georgia, 'Times New Roman', serif;
+  --body: 'Outfit', ui-rounded, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 17px/1.6 var(--body);
+}
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+
+.shell {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 760px);
+  gap: 56px;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 48px 24px 96px;
+}
+nav {
+  position: sticky;
+  top: 32px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 15px;
+}
+nav strong { font: 700 13px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin-bottom: 10px; }
+nav a { text-decoration: none; padding: 5px 10px; border-radius: 8px; color: var(--dim); }
+nav a:hover { background: var(--card); color: var(--ink); }
+nav a span { display: inline-block; width: 1.6em; font-variant-numeric: tabular-nums; }
+
+main { display: flex; flex-direction: column; gap: 64px; }
+section { display: flex; flex-direction: column; gap: 18px; scroll-margin-top: 24px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: 44px; font-weight: 700; }
+h2 { font-size: 30px; }
+h2 small { display: block; font: 600 13px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin-bottom: 10px; }
+h3 { font-size: 20px; }
+p, ul, ol { margin: 0; max-width: 66ch; }
+ul, ol { padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.lede { font-size: 20px; line-height: 1.5; }
+.dim { color: var(--dim); }
+mark { background: var(--mark); padding: 0 .2em; border-radius: 4px; }
+code { font: 500 .88em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--tile); padding: .1em .35em; border-radius: 5px; }
+b.w { font-weight: 600; letter-spacing: .06em; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; }
+.card.pick { border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.tag { align-self: flex-start; font: 600 12px/1 var(--body); letter-spacing: .06em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; background: var(--tile); color: var(--dim); }
+.tag.pick { background: var(--accent); color: var(--ink); }
+.pros { font-size: 15px; color: var(--dim); }
+
+/* time budget bar: widths are seconds out of 180 */
+.budget { display: flex; height: 46px; border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; background: var(--card); }
+.budget div { display: grid; place-items: center; font: 600 13px/1.1 var(--body); text-align: center; border-right: 1px solid var(--ink); font-variant-numeric: tabular-nums; }
+.budget div:last-child { border-right: 0; background: var(--accent); }
+.budget div:nth-child(odd):not(:last-child) { background: var(--tile); }
+
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 15px; line-height: 1.45; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 600 12px/1 var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--dim); background: var(--tile); }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fit { font-weight: 600; white-space: nowrap; }
+.fit.yes { color: var(--good); }
+.fit.maybe { color: var(--warn); }
+.fit.no { color: var(--dim); }
+
+/* worked example */
+.demo { gap: 18px; }
+.steps { display: flex; flex-wrap: wrap; gap: 8px; }
+.steps button {
+  font: 600 14px/1 var(--body); color: var(--ink); cursor: pointer;
+  padding: 10px 14px; border: 2px solid var(--ink); border-radius: 12px; background: var(--card);
+}
+.steps button:hover { background: var(--tile); }
+.steps button[aria-pressed="true"] { background: var(--accent); box-shadow: 3px 3px 0 var(--ink); }
+.tray { display: flex; flex-wrap: wrap; gap: 6px; }
+.slot {
+  width: 46px; height: 54px; display: grid; place-items: center;
+  font: 700 26px/1 var(--display); border: 2px solid var(--ink); border-radius: 10px; background: var(--tile); color: transparent;
+}
+.slot.on { background: var(--card); color: var(--ink); }
+.slot.pic.on { background: var(--mark); }
+.slot.gap { margin-left: 10px; }
+.what { min-height: 5.2em; }
+.what b { font-weight: 600; }
+.defn { font-family: var(--display); font-style: italic; font-size: 19px; min-height: 1.6em; }
+
+.ladder { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; align-items: baseline; font-size: 16px; }
+.ladder dt { font-weight: 600; white-space: nowrap; }
+.ladder dd { margin: 0; color: var(--dim); }
+
+.phases { list-style: none; padding: 0; gap: 12px; max-width: none; }
+.phases li { display: grid; grid-template-columns: 44px 1fr; gap: 16px; }
+.phases .n { width: 44px; height: 44px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; font: 700 18px/1 var(--display); background: var(--card); }
+.phases div { display: flex; flex-direction: column; gap: 4px; }
+.phases p { font-size: 16px; color: var(--dim); }
+
+@media (max-width: 860px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 28px 16px 64px; }
+  nav { position: static; flex-direction: row; flex-wrap: wrap; }
+  nav strong { width: 100%; }
+  .grid3 { grid-template-columns: minmax(0, 1fr); }
+  h1 { font-size: 34px; }
+  .slot { width: 36px; height: 46px; font-size: 21px; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav aria-label="Contents">
+    <strong>Plan</strong>
+    <a href="#now"><span>1</span>Where we are</a>
+    <a href="#idea"><span>2</span>The idea</a>
+    <a href="#models"><span>3</span>Three ways to do it</a>
+    <a href="#devices"><span>4</span>Clue types</a>
+    <a href="#example"><span>5</span>One full puzzle</a>
+    <a href="#rules"><span>6</span>Reveal and scoring</a>
+    <a href="#build"><span>7</span>Build order</a>
+    <a href="#open"><span>8</span>Decisions for you</a>
+  </nav>
+
+  <main>
+    <header>
+      <section>
+        <h1>Cozy Eye, the three-minute cryptic</h1>
+        <p class="lede">Five quick 3D rounds, one hidden word. Each round hands you a piece of the answer, and the better you play, the cleaner the piece. Then you have just over a minute to put the word together.</p>
+        <p class="dim">Branch <code>game-logic</code>. Steps 1 to 5 are built on this branch, apart from hidden words in Laser, letter pictures in Align and the two-step clues.</p>
+      </section>
+    </header>
+
+    <section id="now">
+      <h2><small>1 · Where we are</small>What the repo already gives us</h2>
+      <p>The game today is six unrelated perception rounds run by one loop in <code>src/main.ts</code>. This plan keeps four of them, drops round 2, Mirror, and round 6, Path, and adds one new round, Turntable, for reversals. Every round is a factory that returns a prompt, a time limit and a <code>submit()</code> that reports an accuracy from 0 to 1. Score is accuracy times pace, up to 1,000 a round.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Round</th><th>What you do</th><th>Limit</th><th>Already random</th></tr></thead>
+          <tbody>
+            <tr><td><b>Align</b></td><td>Orbit until fairy lights line up into a picture</td><td class="num">30s</td><td>Picture: star, heart, flower, house</td></tr>
+            <tr><td><b>Cut</b></td><td>Slice an object to a target % of volume or area</td><td class="num">15s</td><td>One of 14 objects, target 10 to 90%</td></tr>
+            <tr><td><b>Balance</b></td><td>Slide a peg under the tray's centre of mass</td><td class="num">20s</td><td>Objects on the tray</td></tr>
+            <tr><td><b>Laser</b></td><td>Bounce a torch beam off two mirrors onto a plant</td><td class="num">20s</td><td>Mirror layout</td></tr>
+            <tr><td><b>Turntable</b> <span class="dim">new</span></td><td>Spin a lazy Susan so the back of the right letter row faces you</td><td class="num">25s</td><td>Not built yet; see the prototype below</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Two things make the cryptic idea cheap to try. Rounds are already plug-in functions, so they can take a puzzle as input. And the five rounds add up to <mark>110 seconds</mark>, which leaves 70 seconds for a final solve inside a three-minute game.</p>
+      <div class="budget" role="img" aria-label="Time budget: five rounds totalling 110 seconds, then a 70 second solve">
+        <div style="flex:30">Align<br>30</div>
+        <div style="flex:25">Turntable<br>25</div>
+        <div style="flex:15">Cut<br>15</div>
+        <div style="flex:20">Balance<br>20</div>
+        <div style="flex:20">Laser<br>20</div>
+        <div style="flex:70">Solve the word<br>70</div>
+      </div>
+    </section>
+
+    <section id="idea">
+      <h2><small>2 · The idea</small>The rounds are the wordplay</h2>
+      <p>A cryptic crossword clue builds its answer from small operations on words: chop the end off, read it backwards, take the middle, find a word hiding across two others. Our rounds are physical versions of those operations. Cutting an object is a deletion. A shop sign read from inside is a reversal. The centre of mass is the middle letters. A beam crossing two objects can light the letters where they meet.</p>
+      <p>So the strongest version of this game does not bolt a word puzzle onto the rounds. Each round <em>performs</em> one step of a cryptic clue on a word you can see, and what comes out drops into a tray of letter slots. At the end the tray reads as the answer, or nearly, and you finish it.</p>
+      <p>Nobody needs to know crossword conventions. The player sees a carrot labelled CARROT, cuts it in half, and gets CAR.</p>
+    </section>
+
+    <section id="models">
+      <h2><small>3 · Three ways to do it</small>From easiest to most original</h2>
+      <div class="grid3">
+        <div class="card">
+          <span class="tag">A · Letter bank</span>
+          <h3>Rounds pay out letters</h3>
+          <p>The word has one slot per round. A good round shows its letter, a bad one leaves a blank. Rounds stay exactly as they are.</p>
+          <p class="pros">Smallest build. Feels like a guessing game with a quiz stapled on, and it is not cryptic at all.</p>
+        </div>
+        <div class="card">
+          <span class="tag">B · Clue assembly</span>
+          <h3>Rounds unlock a written clue</h3>
+          <p>We write a real cryptic clue per puzzle. Each round unlocks one part of it: the definition, the wordplay, a confirmed letter.</p>
+          <p class="pros">Rounds still unchanged. Needs a clue writer, and players who can't read cryptic clues are stuck.</p>
+        </div>
+        <div class="card pick">
+          <span class="tag pick">C · Recommended</span>
+          <h3>Rounds perform the clue</h3>
+          <p>Each round does one cryptic operation on a visible word and yields a fragment of the answer. No written clue to decode.</p>
+          <p class="pros">The original one. Rounds must accept puzzle input and show letters in 3D, and puzzles must be authored against what the rounds can do.</p>
+        </div>
+      </div>
+      <p>The plan builds toward C but passes through A on the way: the tray, the final solve and the scoring are the same in all three, so we build those first and have something playable after the second step.</p>
+    </section>
+
+    <section id="devices">
+      <h2><small>4 · Clue types</small>Which cryptic devices fit which round</h2>
+      <p>Examples use words the game already has as objects or pictures, so most need no new models.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Device</th><th>Round</th><th>How it plays</th><th>Examples</th><th>Fit</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><b>Deletion</b><br><span class="dim">drop the start or end</span></td><td>Cut</td>
+              <td>The object carries its name. The target % is the share of letters to keep; the painted piece is what you keep.</td>
+              <td><b class="w">CARROT</b> 50% → CAR<br><b class="w">PLANT</b> 80% → PLAN<br><b class="w">MUSHROOM</b> back half → ROOM</td>
+              <td class="fit yes">Natural</td>
+            </tr>
+            <tr>
+              <td><b>Centre</b><br><span class="dim">"heart of"</span></td><td>Balance</td>
+              <td>Letters sit along the tray. The peg under the centre of mass picks the middle one, two or three.</td>
+              <td><b class="w">HEART</b> → EAR<br><b class="w">CAMERA</b> → ME<br><b class="w">APPLE</b> → P</td>
+              <td class="fit yes">Natural</td>
+            </tr>
+            <tr>
+              <td><b>Picture</b><br><span class="dim">rebus</span></td><td>Align</td>
+              <td>The lights already draw a picture. The picture is a word, or the lights draw a letter outright.</td>
+              <td>house + <b class="w">PLANT</b> → HOUSEPLANT<br>a flame → FIRE<br>a ring → O</td>
+              <td class="fit yes">Works today</td>
+            </tr>
+            <tr>
+              <td><b>Hidden word</b><br><span class="dim">spans two words</span></td><td>Laser</td>
+              <td>Two named objects stand in the beam's way. A correct shot lights the letters where they meet.</td>
+              <td>cand<b class="w">LE AP</b>ple → LEAP<br>carro<b class="w">T AP</b>ple → TAP<br>barr<b class="w">EL BO</b>ok → ELBO</td>
+              <td class="fit maybe">Needs design</td>
+            </tr>
+            <tr>
+              <td><b>Reversal</b><br><span class="dim">read it backwards</span></td><td>Turntable</td>
+              <td>Three rows of letter tiles face outward on a lazy Susan. The definition points to one; spun round, that row reads backwards from behind. The other two are decoys that also reverse into real words.</td>
+              <td><b class="w">STAR</b> → RATS<br><b class="w">LOOP</b> → POOL<br><b class="w">POT</b> → TOP</td>
+              <td class="fit yes">Natural</td>
+            </tr>
+            <tr>
+              <td><b>Two steps</b><br><span class="dim">cut, then flip</span></td><td>Cut + Turntable</td>
+              <td>One round's output is the next round's input.</td>
+              <td><b class="w">FLOWER</b> → FLOW → WOLF</td>
+              <td class="fit maybe">Later, hard mode</td>
+            </tr>
+            <tr>
+              <td><b>Anagram</b><br><span class="dim">reorder letters</span></td><td>None</td>
+              <td>This belonged to Path, which is dropped. A later round could bring it back.</td>
+              <td><b class="w">LIME</b> → MILE</td>
+              <td class="fit no">Dropped</td>
+            </tr>
+            <tr>
+              <td><b>Container</b><br><span class="dim">one word inside another</span></td><td>New round</td>
+              <td>Drop one object inside another. Nothing we have does this yet.</td>
+              <td>EAR inside HT → HEART</td>
+              <td class="fit maybe">New round</td>
+            </tr>
+            <tr>
+              <td><b>Charade</b><br><span class="dim">parts in a row</span></td><td>The tray</td>
+              <td>Not a round. It is how fragments join into the answer.</td>
+              <td>CAM + P + FIRE</td>
+              <td class="fit yes">The spine</td>
+            </tr>
+            <tr>
+              <td><b>Homophone, double definition, spoonerism</b></td><td>None</td>
+              <td>These depend on sound or on reading a sentence, and a silent 3D toy has neither.</td>
+              <td></td>
+              <td class="fit no">Skip</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>A constraint the code hands us</h3>
+        <p>The cut round only uses targets in steps of 5%. Letter fractions land on those steps for 4-letter words (25, 50, 75), 5-letter words (20, 40, 60, 80), and halves of 6 and 8. A 7-letter word like PUMPKIN never does. Either puzzles stick to those lengths or we add thirds to the target list.</p>
+        <p>The scoring lines up nicely too. With the current 25-point tolerance, cutting a 5-letter word within half a letter of the target scores 0.6, just over the existing "Good" line of 0.55. So "Good or better" already means "you kept the right number of letters".</p>
+      </div>
+    </section>
+
+    <section id="example">
+      <h2><small>5 · One full puzzle</small>Answer: CAMPFIRE</h2>
+      <p>Three rounds yield fragments. The other two are helpers: Laser reveals the definition and Turntable confirms a letter, so one bad round does not sink the game. Step through it.</p>
+      <div class="card demo">
+        <div class="steps" id="steps" role="group" aria-label="Rounds played"></div>
+        <div class="tray" id="tray" aria-label="Answer tray"></div>
+        <p class="defn" id="defn"></p>
+        <p class="what" id="what"></p>
+      </div>
+      <p class="dim">The flame stays a picture in the tray. Naming it is the last small step the player does in their head, which is where the cryptic feeling comes from.</p>
+    </section>
+
+    <section id="rules">
+      <h2><small>6 · Reveal and scoring</small>How well you play decides how much you see</h2>
+      <p>The game already names five accuracy bands in <code>src/score.ts</code>. Each band maps to a reveal.</p>
+      <div class="card">
+        <dl class="ladder">
+          <dt>Perfect, Great</dt><dd>Fragment lands in the tray, and a one-line caption explains the trick ("half a CARROT").</dd>
+          <dt>Good</dt><dd>Fragment lands in the tray.</dd>
+          <dt>Close</dt><dd>Fragment lands with one letter covered. A single-letter fragment shows as a choice of three.</dd>
+          <dt>Missed, timed out</dt><dd>Only the empty slots show, so you still learn the fragment's length and position.</dd>
+        </dl>
+      </div>
+      <p>A harder variant to test later: the cut round gives you whatever you actually cut. Slice CARROT at 67% and you get CARR, and it is on you to notice.</p>
+      <h3>Final solve</h3>
+      <ul>
+        <li>70 seconds, typed into the tray. Revealed letters are locked in.</li>
+        <li>Round scores stay as they are: 5 × 1,000.</li>
+        <li>Solving adds up to 2,000 more, using the same pace formula as the rounds. That makes the word worth 2,000 of a perfect 7,000.</li>
+        <li>A wrong guess costs time only. Shake the tray and keep the clock running.</li>
+      </ul>
+    </section>
+
+    <section id="build">
+      <h2><small>7 · Build order</small>Five steps, playable after the second</h2>
+      <ol class="phases">
+        <li><span class="n">1</span><div>
+          <h3>Puzzle data and a checker</h3>
+          <p>New <code>src/puzzle.ts</code>: an answer, a definition, and a list of parts. Each part names its round, its source word, the fragment it yields and the slots it fills. A Vitest test checks every puzzle: fragments join into the answer, cut fractions land on allowed targets, sources exist. Hand-write five puzzles.</p>
+        </div></li>
+        <li><span class="n">2</span><div>
+          <h3>Tray, final solve, scoring</h3>
+          <p>Add the letter tray to the HUD and a solve screen after the last round. Remove the Mirror and Path rounds from <code>src/main.ts</code>. The other four stay untouched and simply reveal their slots by accuracy band. This is model A, and it tells us whether the three-minute shape is fun before we touch any 3D.</p>
+        </div></li>
+        <li><span class="n">3</span><div>
+          <h3>Teach two rounds to take a puzzle</h3>
+          <p>Round factories accept a part instead of picking at random. Start with Cut and Balance, the natural fits. Needs word labels in the scene: a text sprite helper in <code>src/stage.ts</code>.</p>
+        </div></li>
+        <li><span class="n">4</span><div>
+          <h3>The other three</h3>
+          <p>Align draws a chosen picture or letter (add shapes to <code>src/symbols.ts</code>). Build the new Turntable round from the <a href="https://claude.ai/artifact/5nYSr3a214H8BbHk3LyFrq">Reversal Rounds prototype</a>: three coloured rows of letter tiles on a lazy Susan, one swipe or push to spin it, scored on how squarely the right row's back ends up facing you. Then prototype hidden words in Laser. If that feels forced, keep Laser as a helper round.</p>
+        </div></li>
+        <li><span class="n">5</span><div>
+          <h3>Daily puzzle and polish</h3>
+          <p>Pick the puzzle from the date and seed the random layout so everyone gets the same game. Share card, 20 or more puzzles, playtests for difficulty.</p>
+        </div></li>
+      </ol>
+    </section>
+
+    <section id="open">
+      <h2><small>8 · Decisions for you</small>What I need from you before step 1</h2>
+      <ol>
+        <li><b>Helpers, or five fragments?</b> The example uses three fragments and two helpers, which keeps answers to everyday words. Five real fragments per word is purer and much harder to write puzzles for.</li>
+        <li><b>Is the definition shown from the start?</b> A crossword always gives it. Earning it in a round makes the early game more of a mystery.</li>
+        <li><b>Fixed round order or per puzzle?</b> Fixed is simpler. Per puzzle lets fragments arrive in reading order.</li>
+        <li><b>One puzzle a day, or endless?</b> Daily needs seeding and a share card. Endless needs a lot more puzzles.</li>
+        <li><b>Does Turntable list its words up front?</b> In the prototype each tile sits in a deep cubby, so only the row facing you reads, and the three words are listed above the scene. Without the list, players would have to remember rows by colour as they come round.</li>
+        <li><b>Keep three minutes, or shorten the game?</b> Five rounds leave 70 seconds to solve. Keeping the original 50-second solve makes the whole game 2 minutes 40.</li>
+      </ol>
+    </section>
+  </main>
+</div>
+
+<script>
+// Worked example. Slots are the eight letters of CAMPFIRE; each round turns some on.
+const ANSWER = 'CAMPFIRE'
+const ROUNDS = [
+  { name: 'Align', kind: 'Fragment, picture', slots: [4, 5, 6, 7], pic: true,
+    text: 'The fairy lights line up into a <b>flame</b>. Four slots light up as a picture. You still have to name it: FIRE, not FLAME, because there are four slots.' },
+  { name: 'Turntable', kind: 'Helper', slots: [6],
+    text: 'No definition here. Spin the right row round to face you and it <b>confirms one letter</b>: slot 7 is R. That rules out anything but FIRE for the picture.' },
+  { name: 'Cut', kind: 'Fragment, deletion', slots: [0, 1, 2],
+    text: 'Cut the <b>CAMERA</b> so the painted piece is 50%. Half of six letters stays: <b>CAM</b>.' },
+  { name: 'Balance', kind: 'Fragment, centre', slots: [3],
+    text: 'The tray holds A·P·P·L·E. Balance it and the peg sits under the middle letter: <b>P</b>.' },
+  { name: 'Laser', kind: 'Helper', slots: [], defn: true,
+    text: 'Hit the plant and the beam lights up the <b>definition</b>, shown under the tray.' },
+]
+const stepsEl = document.getElementById('steps')
+const trayEl = document.getElementById('tray')
+const whatEl = document.getElementById('what')
+const defnEl = document.getElementById('defn')
+
+function show(done) {
+  const on = new Set(), pic = new Set(), typed = new Set()
+  let defn = false
+  ROUNDS.slice(0, done).forEach((r) => {
+    r.slots.forEach((s) => { on.add(s); (r.pic ? pic : typed).add(s) })
+    if (r.defn) defn = true
+  })
+  trayEl.replaceChildren(...[...ANSWER].map((ch, i) => {
+    const slot = document.createElement('span')
+    const isPic = pic.has(i) && !typed.has(i)
+    slot.className = 'slot' + (on.has(i) ? ' on' : '') + (isPic ? ' pic' : '') + (i === 4 ? ' gap' : '')
+    slot.textContent = isPic ? '?' : ch
+    return slot
+  }))
+  defnEl.textContent = defn ? 'Definition: where marshmallows get toasted (8)' : 'Definition: not revealed yet (8)'
+  const r = ROUNDS[done - 1]
+  whatEl.innerHTML = r
+    ? `<b>Round ${done}, ${r.name}.</b> <span class="dim">${r.kind}.</span><br>${r.text}`
+    : 'Nothing played yet. Eight empty slots, so the player knows the length from the start.'
+  ;[...stepsEl.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === done)))
+}
+
+;['Start', ...ROUNDS.map((r, i) => `${i + 1} ${r.name}`)].forEach((label, i) => {
+  const b = document.createElement('button')
+  b.type = 'button'
+  b.id = 'step-' + i
+  b.textContent = label
+  b.addEventListener('click', () => show(i))
+  stepsEl.append(b)
+})
+show(ROUNDS.length)
+</script>
+</body>
+</html>

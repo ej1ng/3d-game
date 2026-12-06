@@ -108,6 +108,143 @@ body {
   -webkit-box-decoration-break: clone;
 }
 
+#prompt .rows {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+#prompt .rows span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: var(--tile);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+#prompt .rows i {
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+}
+
+#tray {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.slot {
+  display: grid;
+  place-items: center;
+  width: clamp(24px, 7.4vw, 34px);
+  aspect-ratio: 5 / 6;
+  border: 2px solid #c3cad4;
+  border-radius: 8px;
+  background: var(--tile);
+  font-family: var(--display);
+  font-size: clamp(15px, 4.6vw, 21px);
+  font-weight: 800;
+}
+
+.slot.touched {
+  border-style: dashed;
+  border-color: var(--ink);
+}
+
+.slot.on,
+.slot.typed,
+.slot.pic,
+.slot.options {
+  border-color: var(--ink);
+  background: var(--card);
+}
+
+.slot.typed {
+  background: var(--accent);
+}
+
+.slot.pic {
+  background: var(--mark);
+}
+
+.slot.pic svg {
+  width: 78%;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.2;
+  stroke-linejoin: round;
+}
+
+.slot.options {
+  font-family: inherit;
+  font-size: clamp(8px, 2.3vw, 10px);
+  line-height: 1.1;
+  text-align: center;
+  word-spacing: 100vw;
+}
+
+#tray.shake {
+  animation: shake 0.3s ease-out;
+}
+
+@keyframes shake {
+  25% {
+    translate: -6px 0;
+  }
+
+  75% {
+    translate: 6px 0;
+  }
+}
+
+#defn {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-family: var(--display);
+  font-size: 15px;
+  font-style: italic;
+  text-align: center;
+}
+
+#defn:empty {
+  display: none;
+}
+
+#defn.none {
+  color: var(--dim);
+}
+
+#guess {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+#guess:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
 #timer {
   display: grid;
   place-items: center;
@@ -334,6 +471,10 @@ button:focus-visible {
   font-size: 19px;
   font-style: italic;
   font-weight: 800;
+  /* The hold-to-push meter fills the button from the left. */
+  background-image: linear-gradient(to right, #c98bf0 var(--charge, 0%), transparent var(--charge, 0%));
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .primary:active {
@@ -369,6 +510,10 @@ button:focus-visible {
 
   #pop.show {
     animation-name: pop-fade;
+  }
+
+  #tray.shake {
+    animation: none;
   }
 
   body.urgent .vignette,

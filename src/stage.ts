@@ -22,8 +22,7 @@ orbit.minDistance = 3
 orbit.maxDistance = 16
 
 export const UP = new THREE.Vector3(0, 1, 0)
-export const between = (a: number, b: number) => a + (b - a) * Math.random()
-export const pick = <T>(items: T[]) => items[Math.floor(Math.random() * items.length)]
+export { between, pick } from './random'
 export const viewDistance = () => 5.6 / Math.min(camera.aspect, 1)
 
 export const clay = (options: THREE.MeshStandardMaterialParameters = {}) =>
@@ -55,6 +54,63 @@ export function gizmoFor(object: THREE.Object3D, ctx: Ctx) {
 export function lockGizmo(gizmo: TransformControls) {
   gizmo.enabled = false
   gizmo.getHelper().visible = false
+}
+
+function paint(width: number, height: number, draw: (g: CanvasRenderingContext2D) => void) {
+  const sheet = document.createElement('canvas')
+  sheet.width = width
+  sheet.height = height
+  draw(sheet.getContext('2d')!)
+  const texture = new THREE.CanvasTexture(sheet)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = 4
+  return texture
+}
+
+const LETTER_FONT = 'bold 170px Georgia, "Times New Roman", serif'
+
+/** A cream tile face with one letter on it. */
+export function letterTexture(letter: string) {
+  return paint(256, 256, (g) => {
+    g.fillStyle = '#f6e7cf'
+    g.fillRect(0, 0, 256, 256)
+    g.strokeStyle = 'rgba(120, 80, 40, 0.35)'
+    g.lineWidth = 10
+    g.strokeRect(5, 5, 246, 246)
+    g.fillStyle = '#111'
+    g.font = LETTER_FONT
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    g.fillText(letter, 128, 138)
+  })
+}
+
+/** A name tag that always faces the camera and shows through whatever is in front of it. */
+export function label(text: string, height = 0.42) {
+  const width = 150 * text.length + 110
+  const sprite = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: paint(width, 256, (g) => {
+        g.fillStyle = '#fff'
+        g.strokeStyle = '#111'
+        g.lineWidth = 12
+        g.beginPath()
+        g.roundRect(8, 8, width - 16, 240, 70)
+        g.fill()
+        g.stroke()
+        g.fillStyle = '#111'
+        g.font = LETTER_FONT
+        g.textAlign = 'center'
+        g.textBaseline = 'middle'
+        ;[...text].forEach((letter, i) => g.fillText(letter, 130 + i * 150, 138))
+      }),
+      depthTest: false,
+      transparent: true,
+    }),
+  )
+  sprite.scale.set((height * width) / 256, height, 1)
+  sprite.renderOrder = 10
+  return sprite
 }
 
 export function rug(y: number, radius = 3.4) {

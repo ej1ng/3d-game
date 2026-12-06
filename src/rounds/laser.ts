@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { lathe, part, shapeNamed, woodBox } from '../shapes'
 import { between, camera, clay, gizmoFor, lockGizmo, rod, rug, stretch, viewDistance } from '../stage'
+import { rand } from '../random'
 import { makeLevel, trace, type Vec2 } from '../trace'
 import type { RoundFactory } from './types'
 
@@ -11,7 +12,7 @@ const RANGE = 8
 const to3 = ([x, y]: Vec2) => new THREE.Vector3(x, H, y)
 
 export const laser: RoundFactory = (ctx) => {
-  const level = makeLevel()
+  const level = makeLevel(rand)
   ctx.root.add(rug(0))
 
   const framed = mergeGeometries([
@@ -49,7 +50,7 @@ export const laser: RoundFactory = (ctx) => {
     clay(),
   )
   torch.position.copy(to3(level.emitter))
-  torch.rotation.y = -(level.angle + between(0.45, 0.95) * (Math.random() < 0.5 ? -1 : 1))
+  torch.rotation.y = -(level.angle + between(0.45, 0.95) * (rand() < 0.5 ? -1 : 1))
   ctx.root.add(torch)
 
   const gizmo = gizmoFor(torch, ctx)

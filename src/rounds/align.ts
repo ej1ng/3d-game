@@ -1,5 +1,6 @@
 import * as THREE from 'three'
-import { UP, between, camera, orbit, pick, viewDistance } from '../stage'
+import { GOOD } from '../score'
+import { UP, between, camera, orbit, viewDistance } from '../stage'
 import { resample, symbols } from '../symbols'
 import type { RoundFactory } from './types'
 
@@ -10,8 +11,8 @@ const RANGE = 40
 const onSphere = (distance: number) =>
   new THREE.Vector3().setFromSphericalCoords(distance, between(0.75, 1.9), between(0, Math.PI * 2))
 
-export const align: RoundFactory = (ctx) => {
-  const symbol = pick(symbols)
+export const align: RoundFactory = (ctx, puzzle) => {
+  const symbol = symbols.find((s) => s.name === puzzle.align.picture)!
   const distance = viewDistance()
   const secret = onSphere(distance)
   const forward = secret.clone().normalize().negate()
@@ -46,11 +47,13 @@ export const align: RoundFactory = (ctx) => {
     },
     submit() {
       const off = THREE.MathUtils.radToDeg(camera.position.angleTo(secret))
+      const accuracy = 1 - (off - GRACE) / RANGE
       orbit.enabled = false
-      revealing = true
+      // Only a good enough view earns the clean picture; otherwise you keep the muddle you found.
+      revealing = accuracy >= GOOD
       return {
-        accuracy: 1 - (off - GRACE) / RANGE,
-        detail: `You were <b>${Math.round(off)}°</b> from the spot. It was a ${symbol.name}.`,
+        accuracy,
+        detail: `You were <b>${Math.round(off)}°</b> from the spot.`,
       }
     },
   }
