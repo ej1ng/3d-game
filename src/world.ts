@@ -3,7 +3,7 @@ import { SUN, renderer, scene } from './stage'
 import { skyTexture } from './textures'
 
 export function buildWorld() {
-  scene.background = new THREE.Color(0xcfe9d4)
+  scene.background = new THREE.Color().setRGB(0.201, 0.725, 3.5, THREE.LinearSRGBColorSpace)
 
   const sky = skyTexture(SUN)
   const envScene = new THREE.Scene()

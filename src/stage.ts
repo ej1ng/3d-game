@@ -65,7 +65,7 @@ export function gizmoFor(object: THREE.Object3D, ctx: Ctx) {
   const gizmo = new TransformControls(camera, canvas)
   gizmo.attach(object)
   gizmo.setSize(1.7)
-  gizmo.setColors(0x16261c, 0x16261c, 0x16261c, 0xff7a59)
+  gizmo.setColors(0x111111, 0x111111, 0x111111, 0xff7a59)
   gizmo.addEventListener('dragging-changed', (e) => {
     orbit.enabled = !e.value
   })

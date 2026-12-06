@@ -1,16 +1,18 @@
 :root {
   color-scheme: light;
 
-  /* Minimal chrome: white cards, one ink colour, a few pastel accents */
-  --ink: #14231a;
-  --dim: #5d6f63;
-  --card: rgb(255 255 255 / 0.94);
-  --track: #e3ebe0;
-  --mint: #b9ecb0;
-  --mint-deep: #7fc77a;
-  --butter: #ffe69a;
-  --blush: #ffc7d3;
-  --sky: #bfe3ff;
+  --ink: #000;
+  --dim: #5f6168;
+  --card: #fff;
+  --tile: #f3f4f6;
+  --track: #e5e7eb;
+  --bg: #b3d1f8;
+  --lilac: #e8d4fb;
+  --butter: #fdf3b0;
+  --blush: #fbd3e4;
+  --sky: #cfe2fb;
+  --mint: #d3f2dc;
+  --display: Georgia, 'Times New Roman', serif;
   --alarm: #e5533f;
   --focus: #2f7dd1;
   --z-vignette: 5;
@@ -31,7 +33,7 @@ body {
   margin: 0;
   height: 100dvh;
   overflow: hidden;
-  background: #cfe9d4;
+  background: var(--bg);
   color: var(--ink);
 }
 
@@ -57,14 +59,14 @@ body {
 
 .card,
 .chip {
-  border: 2px solid var(--ink);
   background: var(--card);
-  box-shadow: 0 4px 0 var(--ink);
   user-select: none;
 }
 
 .card {
+  border: 3px solid var(--ink);
   border-radius: 22px;
+  box-shadow: 7px 7px 0 var(--ink);
 }
 
 .hud,
@@ -96,8 +98,10 @@ body {
   grid-template-columns: auto 1fr;
   gap: 2px 8px;
   align-items: baseline;
-  padding: 7px 14px 9px;
+  padding: 8px 14px 10px;
   border-radius: 16px;
+  background: var(--tile);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
   font-variant-numeric: tabular-nums;
 }
 
@@ -114,10 +118,8 @@ body {
 
 .label {
   color: var(--dim);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .value {
@@ -145,7 +147,7 @@ body {
   width: 0;
   height: 100%;
   border-radius: inherit;
-  background: var(--mint-deep);
+  background: var(--ink);
   transition: width 0.25s ease-out;
 }
 
@@ -157,22 +159,23 @@ body {
 /* ---------- Task ---------- */
 
 .task {
-  padding: 14px 20px;
+  padding: 18px 22px;
 }
 
 #prompt {
   margin: 0;
-  font-size: clamp(16px, 3.4vw, 20px);
-  font-weight: 600;
+  font-size: clamp(17px, 3.6vw, 22px);
+  font-weight: 500;
   line-height: 1.35;
   text-align: center;
   text-wrap: balance;
 }
 
 .keep {
-  padding: 0 0.3em;
-  border-radius: 8px;
+  padding: 0 0.25em;
   background: var(--butter);
+  font-family: var(--display);
+  font-style: italic;
   font-weight: 800;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
@@ -227,22 +230,24 @@ body.urgent #time-fill {
 }
 
 #pop-title {
-  padding: 4px 30px 7px;
-  border: 2px solid var(--ink);
-  border-radius: 20px;
-  background: var(--blush);
-  box-shadow: 0 5px 0 var(--ink);
+  padding: 6px 34px 10px;
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: 7px 7px 0 var(--ink);
+  font-family: var(--display);
   font-size: clamp(28px, 7vw, 48px);
+  font-style: italic;
   font-weight: 800;
   line-height: 1.15;
 }
 
 #pop-sub {
-  padding: 3px 16px;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
+  padding: 2px 12px;
   background: var(--butter);
+  font-family: var(--display);
   font-size: clamp(16px, 4vw, 22px);
+  font-style: italic;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -293,7 +298,7 @@ body.urgent #time-fill {
   display: grid;
   gap: 10px;
   width: min(100% - 24px, 460px);
-  padding: 12px;
+  padding: 14px;
 }
 
 #play {
@@ -366,10 +371,10 @@ body.urgent #time-fill {
 
 #verdict .points {
   display: inline-block;
-  padding: 0 0.6em;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
+  padding: 0 0.4em;
   background: var(--butter);
+  font-family: var(--display);
+  font-style: italic;
   font-weight: 800;
   line-height: 1.3;
 }
@@ -379,10 +384,10 @@ body.urgent #time-fill {
 button {
   min-height: 44px;
   padding: 0 18px;
-  border: 2px solid var(--ink);
+  border: 3px solid var(--ink);
   border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 3px 0 var(--ink);
+  background: var(--card);
+  box-shadow: 4px 4px 0 var(--ink);
   color: var(--ink);
   font: inherit;
   font-size: 16px;
@@ -396,7 +401,7 @@ button {
 }
 
 button:active {
-  transform: translateY(3px);
+  transform: translate(4px, 4px);
   box-shadow: 0 0 0 var(--ink);
 }
 
@@ -406,8 +411,10 @@ button:focus-visible {
 }
 
 .primary {
-  background: var(--mint);
-  font-size: 18px;
+  background: var(--lilac);
+  font-family: var(--display);
+  font-size: 20px;
+  font-style: italic;
   font-weight: 800;
 }
 
